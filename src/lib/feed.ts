@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { publicData, supabase } from './supabase';
+import { publicData, supabase, SUPABASE_KEY, SUPABASE_URL } from './supabase';
 import { essai, live } from './essai';
 import { getLocal, setLocal } from './device';
 import { compress, essaiApprovedPhotos } from './photos';
@@ -363,8 +363,8 @@ export async function videoPoster(file: File): Promise<{ blob: Blob; w: number; 
 
 /** Envoi direct vers le stockage, avec la progression (les vidéos peuvent être longues à partir). */
 function upload(path: string, blob: Blob, type: string, onProgress?: (p: number) => void): Promise<string> {
-  const base = import.meta.env.VITE_SUPABASE_URL as string;
-  const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY) as string;
+  const base = SUPABASE_URL;
+  const key = SUPABASE_KEY;
   return new Promise((ok, ko) => {
     void supabase!.auth.getSession().then(({ data }) => {
       const token = data.session?.access_token;
