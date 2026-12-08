@@ -290,6 +290,16 @@
 }
 .hb-gauge[data-in="1"] .hb-gauge-tip { background: var(--color-amber); box-shadow: 0 0 18px var(--color-ember); }
 
+/* Le plan du film et de l'accueil. Sur un téléphone tenu en hauteur, plus étroit que le 9:16 du film,
+   on montre toute la largeur du plan, calé en bas : rien n'est rogné sur les côtés et le haut de l'image
+   se fond dans le fond. Le titre monte un peu pour laisser la scène dégagée. */
+.hb-plan { object-fit: cover; }
+.hb-titre { top: 34%; }
+@media (max-aspect-ratio: 9/16) {
+  .hb-plan { object-fit: contain; object-position: 50% 100%; }
+  .hb-titre { top: 27%; }
+}
+
 /* ballon de l'accueil : la trajectoire indicative et l'annonce du tir */
 .hb-hero-copy { transition: opacity 0.7s var(--ease-out-expo); }
 html[data-hb-shot] .hb-hero-copy { opacity: 0.04; transition-duration: 0.35s; }

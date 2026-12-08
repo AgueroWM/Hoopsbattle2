@@ -73,7 +73,7 @@ export default function IntroCinema({ onDone, onFirstFrame, onFallback, containe
   }, [portrait]);
 
   return (
-    <div ref={box} className="absolute inset-0 overflow-hidden bg-[#050505] @container">
+    <div ref={box} className="absolute inset-0 overflow-hidden bg-[#04060f] @container">
       {portrait !== null && (
         <video
           ref={video}
@@ -82,7 +82,7 @@ export default function IntroCinema({ onDone, onFirstFrame, onFallback, containe
           playsInline
           preload="auto"
           disablePictureInPicture
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}
+          className={`${contained ? 'object-cover' : 'hb-plan'} absolute inset-0 h-full w-full transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
       {/* grain de pellicule + vignette (ajoutés ici plutôt que dans la vidéo : elle reste légère) */}
@@ -91,7 +91,8 @@ export default function IntroCinema({ onDone, onFirstFrame, onFallback, containe
       {title && (
         <motion.div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,220,170,0.4),transparent_60%)]" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.9 }} />
       )}
-      <div className="absolute inset-x-0 top-[34%] -translate-y-1/2 px-[4cqw]">
+      {/* plein écran : même cadrage et même place du titre que l'accueil ; vignette du Labo : cadrage normal */}
+      <div className={`${contained ? 'top-[34%]' : 'hb-titre'} absolute inset-x-0 -translate-y-1/2 px-[4cqw]`}>
         <IntroTitle show={title} />
       </div>
     </div>

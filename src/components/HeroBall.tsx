@@ -35,11 +35,13 @@ interface Geo {
 function coverGeo(cw: number, ch: number): Geo {
   const aspect: Aspect = window.matchMedia('(orientation: portrait)').matches ? 'port' : 'land';
   const s = SPOT[aspect];
-  const k = Math.max(cw / s.w, ch / s.h);
+  // même cadrage que .hb-plan : téléphone plus étroit que 9:16, toute la largeur du plan, calé en bas
+  const large = aspect === 'port' && window.matchMedia('(max-aspect-ratio: 9/16)').matches;
+  const k = large ? cw / s.w : Math.max(cw / s.w, ch / s.h);
   const dw = s.w * k;
   const dh = s.h * k;
   const ox = (cw - dw) / 2;
-  const oy = (ch - dh) / 2;
+  const oy = large ? ch - dh : (ch - dh) / 2;
   const cx = ox + s.x * dw, cy = oy + s.y * dh, r = s.r * dw;
   return {
     cx, cy, r, gy: oy + s.ground * dh, aspect,
@@ -734,7 +736,7 @@ export default function HeroBall({ start }: { start: boolean }) {
       {/* l'image de fin du film, sans le ballon (affichée seulement quand le ballon 3D la recouvre) */}
       <picture>
         <source media="(orientation: portrait)" srcSet={SPOT.port.plate} />
-        <img src={SPOT.land.plate} alt="" className={`absolute inset-0 h-full w-full object-cover ${covered && g && plate[g.aspect] ? 'opacity-100' : 'opacity-0'}`} />
+        <img src={SPOT.land.plate} alt="" className={`hb-plan absolute inset-0 h-full w-full ${covered && g && plate[g.aspect] ? 'opacity-100' : 'opacity-0'}`} />
       </picture>
       {g && (
         <>

@@ -60,12 +60,12 @@ export default function Home() {
   return (
     <div className="overflow-x-clip">
       {/* ============ HERO : la suite directe du film d'intro (même image, même titre) ============ */}
-      <section ref={heroRef} className="@container relative h-[100svh] min-h-[560px] overflow-hidden bg-[#050505]">
+      <section ref={heroRef} className="@container relative h-[100svh] min-h-[560px] overflow-hidden bg-[#04060f]">
         <motion.div className="absolute inset-0" style={{ y: bgY }}>
           <div className={`absolute inset-0 origin-[50%_72%] ${filmDone ? 'animate-push-in' : ''}`}>
             <picture>
               <source media="(orientation: portrait)" srcSet="/intro/hero-9x16.webp" />
-              <img src="/intro/hero-16x9.webp" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+              <img src="/intro/hero-16x9.webp" alt="" fetchPriority="high" className="hb-plan absolute inset-0 h-full w-full" />
             </picture>
             {/* le ballon du film devient un vrai ballon 3D : on le fait tourner, on le lance */}
             {on('ballon3d') && <HeroBall start={filmDone} />}
@@ -80,7 +80,7 @@ export default function Home() {
         {/* sous le menu : un voile pour qu'il reste lisible devant les projecteurs */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/70 to-transparent" />
 
-        <motion.div style={{ opacity: titleOpacity }} className="absolute inset-x-0 top-[34%] -translate-y-1/2 px-[4cqw]">
+        <motion.div style={{ opacity: titleOpacity }} className="hb-titre absolute inset-x-0 -translate-y-1/2 px-[4cqw]">
           {/* pendant un tir du ballon, le titre s'efface pour laisser voir le panier */}
           <div className="hb-hero-copy">
           <IntroTitle show />
