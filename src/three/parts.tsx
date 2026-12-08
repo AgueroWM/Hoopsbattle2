@@ -106,7 +106,7 @@ export const Hoop = forwardRef<THREE.Group, { netRef?: React.RefObject<THREE.Mes
       {/* support */}
       <mesh position={[0, 3.05, -0.3]}>
         <boxGeometry args={[0.08, 0.05, 0.16]} />
-        <meshStandardMaterial color="#e0185a" metalness={0.6} roughness={0.3} />
+        <meshStandardMaterial color="#ee4f14" metalness={0.6} roughness={0.3} />
       </mesh>
       <mesh position={[0, 2.2, -1.2]}>
         <boxGeometry args={[0.18, 4.4, 0.18]} />

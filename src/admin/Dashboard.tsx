@@ -6,6 +6,7 @@ import { EVENT } from '../config/event';
 import { edition, editionTeamIds } from '../lib/edition';
 import { readiness, readinessScore } from './readiness';
 import { Card, Head, Help, Status } from './ui';
+import { ADMIN_PATH } from '../config/acces';
 
 export default function Dashboard({ t }: { t: Tournament }) {
   const checks = readiness(t);
@@ -15,7 +16,7 @@ export default function Dashboard({ t }: { t: Tournament }) {
   const next = checks.find((c) => c.state !== 'ok');
 
   // ce que le public voit en ce moment (calculé comme sur l'accueil)
-  const publicStatus = ed.kickoff && +new Date(ed.kickoff) > Date.now() ? `un compte à rebours jusqu’au ${new Date(ed.kickoff).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : ed.datesKnown ? `« ${ed.label} · ${ed.dates} »` : '« Édition II · Dates bientôt annoncées »';
+  const publicStatus = ed.kickoff && +new Date(ed.kickoff) > Date.now() ? `un compte à rebours jusqu’au ${new Date(ed.kickoff).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : ed.datesKnown ? `« ${ed.label} · ${ed.dates} »` : '« Édition III · Dates bientôt annoncées »';
 
   return (
     <div className="max-w-6xl">
@@ -45,7 +46,7 @@ export default function Dashboard({ t }: { t: Tournament }) {
                 <>
                   <div className="mt-1 font-display text-3xl">{next.title}</div>
                   <p className="mt-1 text-sm text-chalk/60">{next.detail}</p>
-                  <Link to={`/admin/${next.section}`} className="btn btn-amber mt-4 !py-2.5 text-sm">
+                  <Link to={`${ADMIN_PATH}/${next.section}`} className="btn btn-amber mt-4 !py-2.5 text-sm">
                     S’en occuper <ArrowRight size={16} />
                   </Link>
                 </>
@@ -60,7 +61,7 @@ export default function Dashboard({ t }: { t: Tournament }) {
             <ul className="divide-y divide-white/5">
               {checks.map((c) => (
                 <li key={c.id}>
-                  <Link to={`/admin/${c.section}`} className="flex items-center gap-4 px-5 py-4 transition hover:bg-white/[0.03] md:px-6">
+                  <Link to={`${ADMIN_PATH}/${c.section}`} className="flex items-center gap-4 px-5 py-4 transition hover:bg-white/[0.03] md:px-6">
                     <div className="relative h-2 w-12 shrink-0 overflow-hidden rounded-full bg-white/10">
                       <div className={`absolute inset-y-0 left-0 rounded-full ${c.state === 'ok' ? 'bg-win' : 'bg-amber'}`} style={{ width: `${Math.round(c.progress * 100)}%` }} />
                     </div>
@@ -91,10 +92,10 @@ export default function Dashboard({ t }: { t: Tournament }) {
                 <b className="text-chalk">Accueil :</b> {publicStatus}
               </li>
               <li>
-                <b className="text-chalk">Équipes :</b> {teams.length ? `${teams.length} équipe${teams.length > 1 ? 's' : ''} annoncée${teams.length > 1 ? 's' : ''}` : '« Le casting de l’Édition II arrive »'}
+                <b className="text-chalk">Équipes :</b> {teams.length ? `${teams.length} équipe${teams.length > 1 ? 's' : ''} annoncée${teams.length > 1 ? 's' : ''}` : '« Le casting de l’Édition III arrive »'}
               </li>
               <li>
-                <b className="text-chalk">Matchs :</b> {t.matches.some((m) => m.editionId === EVENT.currentEdition) ? 'le calendrier de l’Édition II' : '« Calendrier bientôt dévoilé »'}
+                <b className="text-chalk">Matchs :</b> {t.matches.some((m) => m.editionId === EVENT.currentEdition) ? 'le calendrier de l’Édition III' : '« Calendrier bientôt dévoilé »'}
               </li>
             </ul>
             <a href="/" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-cond text-sm font-bold uppercase tracking-wider text-amber">
@@ -106,12 +107,12 @@ export default function Dashboard({ t }: { t: Tournament }) {
             <div className="eyebrow">Le jour du match</div>
             <div className="mt-3 grid gap-2">
               {[
-                { href: '/admin/jour', icon: Clipboard, label: 'Saisie des stats', sub: 'console de match, dossards, au bord du terrain' },
+                { href: `${ADMIN_PATH}/jour`, icon: Clipboard, label: 'Saisie des stats', sub: 'console de match, dossards, au bord du terrain' },
                 { href: '/ecran', icon: Tv, label: 'Écran géant', sub: 'ordinateur branché sur la TV' },
                 { href: '/overlay', icon: MonitorPlay, label: 'Incrustation vidéo', sub: 'source navigateur dans OBS' },
                 { href: '/live', icon: Smartphone, label: 'Live Center', sub: 'ce que voient les téléphones' },
               ].map((l) => (
-                <a key={l.href} href={l.href} target={l.href.startsWith("/admin") ? undefined : "_blank"} rel="noreferrer" className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/5 transition hover:bg-white/[0.08]">
+                <a key={l.href} href={l.href} target={l.href.startsWith(ADMIN_PATH) ? undefined : "_blank"} rel="noreferrer" className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/5 transition hover:bg-white/[0.08]">
                   <l.icon size={18} className="text-amber" />
                   <div className="min-w-0 flex-1">
                     <div className="font-cond text-sm font-bold uppercase tracking-wider">{l.label}</div>

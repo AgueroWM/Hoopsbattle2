@@ -16,12 +16,12 @@ const C = {
   chalk: '#f4f1ea',
   muted: '#9aa3b8',
   amber: '#f7a823',
-  crimson: '#e0185a',
+  flame: '#ee4f14',
   navy: '#123c8c',
   blue: '#2f6bff',
   green: '#29d391',
 };
-const TONE: Record<Badge['tone'], string> = { gold: '#ffcf4d', crimson: C.crimson, amber: C.amber, blue: C.blue, green: C.green };
+const TONE: Record<Badge['tone'], string> = { gold: '#ffcf4d', flame: C.flame, amber: C.amber, blue: C.blue, green: C.green };
 
 async function ensureFonts() {
   if (!document.fonts) return;
@@ -96,8 +96,8 @@ function background(g: CanvasRenderingContext2D, W: number, H: number, accent: s
   g.fillRect(0, 0, W, H);
   // braise cramoisie très douce en bas à gauche, ambre en bas à droite
   const low = g.createRadialGradient(0, H, 10, 0, H, W * 0.9);
-  low.addColorStop(0, 'rgba(224,24,90,0.20)');
-  low.addColorStop(1, 'rgba(224,24,90,0)');
+  low.addColorStop(0, 'rgba(238,79,20,0.20)');
+  low.addColorStop(1, 'rgba(238,79,20,0)');
   g.fillStyle = low;
   g.fillRect(0, 0, W, H);
   const warm = g.createRadialGradient(W, H * 0.82, 10, W, H * 0.82, W * 0.7);
@@ -143,7 +143,7 @@ function header(g: CanvasRenderingContext2D, W: number, y: number, sub: string) 
   g.fillStyle = C.chalk;
   g.fillText('HOOPS', 70, y);
   const w = g.measureText('HOOPS ').width;
-  g.fillStyle = C.crimson;
+  g.fillStyle = C.flame;
   g.fillText('BATTLE', 70 + w, y);
   g.font = '700 30px "Barlow Condensed"';
   g.fillStyle = C.amber;
@@ -268,7 +268,7 @@ export async function renderPlayerCard(p: PlayerCardInput): Promise<Blob> {
   const ring = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
   ring.addColorStop(0, p.teamColor);
   ring.addColorStop(0.5, C.amber);
-  ring.addColorStop(1, C.crimson);
+  ring.addColorStop(1, C.flame);
   g.beginPath();
   g.arc(cx, cy, R + 14, 0, Math.PI * 2);
   g.fillStyle = ring;
@@ -394,7 +394,7 @@ export async function renderMatchCard(m: MatchCardInput): Promise<Blob> {
   const winner = m.a.score === m.b.score ? null : m.a.score > m.b.score ? m.a : m.b;
   const [la, lb, ...avatars] = await Promise.all([loadImage(m.a.logo), loadImage(m.b.logo), ...m.performers.map((p) => loadImage(p.avatar))]);
 
-  background(g, W, H, winner?.color ?? C.crimson);
+  background(g, W, H, winner?.color ?? C.flame);
   header(g, W, 120, m.sub);
 
   g.textAlign = 'center';
@@ -447,7 +447,7 @@ export async function renderMatchCard(m: MatchCardInput): Promise<Blob> {
   g.fillText(`${m.b.score}`, W / 2 + 50, scoreY);
   const sh = story ? 280 : 220;
   roundRect(g, W / 2 - sh * 0.09, scoreY - sh * 0.4, sh * 0.18, sh * 0.045, sh * 0.02);
-  g.fillStyle = C.crimson;
+  g.fillStyle = C.flame;
   g.fill();
 
   if (story && m.performers.length) {

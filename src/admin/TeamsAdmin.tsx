@@ -12,7 +12,7 @@ import { saveTeam, setAnnounced, uploadImage } from './api';
 import { Card, ColorPicker, Field, Head, Help, inputCls, useToast } from './ui';
 
 type Draft = { id?: number; name: string; short: string; shortTouched: boolean; color: string; logo: string };
-const EMPTY: Draft = { name: '', short: '', shortTouched: false, color: '#e0185a', logo: '' };
+const EMPTY: Draft = { name: '', short: '', shortTouched: false, color: '#ee4f14', logo: '' };
 
 export default function TeamsAdmin({ t }: { t: Tournament }) {
   const ED = EVENT.currentEdition;
@@ -65,7 +65,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
     <div className="max-w-6xl">
       {toast.node}
       <Head
-        eyebrow="Équipes · Édition II"
+        eyebrow="Équipes · Édition III"
         title="Le casting"
         right={
           <button onClick={() => edit()} className="btn btn-primary">
@@ -108,7 +108,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
                         const r = await sendRegie({ mode: 'team', teamId: id, title: `Nouvelle équipe · ${EVENT.editions[ED].label}` });
                         toast.show(r.ok ? 'Révélation envoyée à l’écran géant' : r.error || 'Échec', r.ok);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-crimson/15 px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider text-crimson-hot ring-1 ring-crimson/30 hover:bg-crimson/25"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-flame/15 px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider text-flame-hot ring-1 ring-flame/30 hover:bg-flame/25"
                     >
                       <Tv size={13} /> Révéler sur l’écran
                     </button>
@@ -122,7 +122,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
                           const r = await setAnnounced(ED, id, false, official);
                           r.ok ? after('Équipe retirée') : toast.show(r.error || 'Échec', false);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider text-chalk/40 hover:text-crimson-hot"
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider text-chalk/40 hover:text-flame-hot"
                       >
                         <X size={13} /> Retirer
                       </button>
@@ -174,7 +174,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
                     />
                   </label>
                   {draft.logo && (
-                    <button type="button" onClick={() => setDraft({ ...draft, logo: '' })} className="text-xs text-chalk/40 hover:text-crimson-hot">
+                    <button type="button" onClick={() => setDraft({ ...draft, logo: '' })} className="text-xs text-chalk/40 hover:text-flame-hot">
                       Retirer
                     </button>
                   )}

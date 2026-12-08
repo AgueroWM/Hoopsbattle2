@@ -122,7 +122,7 @@ export default function StaffAdmin() {
                     void load();
                   }
                 }}
-                className="rounded-full p-2 text-chalk/30 hover:bg-crimson/15 hover:text-crimson-hot"
+                className="rounded-full p-2 text-chalk/30 hover:bg-flame/15 hover:text-flame-hot"
                 aria-label={`Retirer l’accès de ${m.email}`}
               >
                 <Trash2 size={16} />

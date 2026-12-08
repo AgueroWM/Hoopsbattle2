@@ -177,7 +177,7 @@ export default function ScheduleAdmin({ t }: { t: Tournament }) {
                                 const r = await deleteMatch(m.id);
                                 r.ok ? (toast.show('Match supprimé'), refresh()) : toast.show(r.error || 'Échec', false);
                               }}
-                              className="rounded-full p-2 text-chalk/30 hover:bg-crimson/15 hover:text-crimson-hot"
+                              className="rounded-full p-2 text-chalk/30 hover:bg-flame/15 hover:text-flame-hot"
                               aria-label="Supprimer"
                             >
                               <Trash2 size={15} />

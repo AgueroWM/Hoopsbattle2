@@ -16,7 +16,7 @@ export const FEATURES = {
   accueilVivreMatch: true,
   accueilOvation: true,
   accueilPartenaires: true,
-  // le 7 décembre : jugés gadgets (personne ne s'en servait à l'Édition I) → cachés, réactivables ici
+  // le 7 décembre : jugés gadgets (personne ne s'en servait à l'Édition II) → cachés, réactivables ici
   pronostics: false,
   voteMvp: false,
   reactions: true,
@@ -40,7 +40,7 @@ export const OPTIONS: { id: Feature; group: string; label: string; where: string
   { id: 'accueilTeaser', group: 'Accueil', label: 'La bande-annonce', where: 'Les deux vidéos et l’affiche officielles d’Omega Sport, sur l’accueil (et sur Live tant qu’aucun match n’est en cours)' },
   { id: 'accueilSaison', group: 'Accueil', label: '01 · La saison', where: 'Le casting des équipes et le programme, sur l’accueil' },
   { id: 'accueilVivreMatch', group: 'Accueil', label: '02 · Vivre chaque match', where: 'L’aperçu du direct et de la carte joueur, sur l’accueil' },
-  { id: 'accueilOvation', group: 'Accueil', label: '03 · Standing ovation', where: 'Le rappel de l’Édition I, sur l’accueil' },
+  { id: 'accueilOvation', group: 'Accueil', label: '03 · Standing ovation', where: 'Le rappel de l’Édition II, sur l’accueil' },
   { id: 'accueilPartenaires', group: 'Accueil', label: 'Les partenaires', where: 'Le bandeau des partenaires en bas de l’accueil' },
   { id: 'pronostics', group: 'Le public pendant les matchs', label: 'Les pronostics', where: '« Qui gagne ? » avant le match (Live, page du match)' },
   { id: 'voteMvp', group: 'Le public pendant les matchs', label: 'Le vote MVP du public', where: 'Pendant et après le match (Live, page du match)' },

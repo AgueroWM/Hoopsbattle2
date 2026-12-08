@@ -30,7 +30,7 @@ interface Desaccord {
   valeur_site: string | null;
   valeur_classeur: string | null;
 }
-const CHAMP: Record<string, string> = { name: 'nom', team_id: 'équipe', avatar_url: 'portrait', archive_player_id: 'fiche Édition I', captain: 'capitaine', roster_order: 'ordre', pool_code: 'poule', seed_rank: 'tête de série' };
+const CHAMP: Record<string, string> = { name: 'nom', team_id: 'équipe', avatar_url: 'portrait', archive_player_id: 'fiche Édition II', captain: 'capitaine', roster_order: 'ordre', pool_code: 'poule', seed_rank: 'tête de série' };
 
 export function AlertesDirection({ t }: { t: Tournament }) {
   const [conflits, setConflits] = useState<Conflit[]>([]);
@@ -66,8 +66,8 @@ export function AlertesDirection({ t }: { t: Tournament }) {
   return (
     <div className="mb-6 space-y-3">
       {conflits.map((c) => (
-        <div key={c.match_id} role="alert" className="flex items-start gap-3 rounded-2xl bg-crimson/15 p-4 ring-1 ring-crimson/60">
-          <AlertTriangle size={22} className="mt-0.5 shrink-0 text-crimson-hot" />
+        <div key={c.match_id} role="alert" className="flex items-start gap-3 rounded-2xl bg-flame/15 p-4 ring-1 ring-flame/60">
+          <AlertTriangle size={22} className="mt-0.5 shrink-0 text-flame-hot" />
           <div className="text-sm">
             <div className="font-cond text-base font-extrabold uppercase tracking-wider">Qualification à trancher</div>
             <p className="mt-1 text-chalk/80">

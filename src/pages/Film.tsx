@@ -175,7 +175,7 @@ export default function Film() {
               <img src="/brand/logo-badge.webp" alt="" className="h-[9em] w-[9em] rounded-full bg-white object-contain" />
               <div className="min-w-0 flex-1 leading-none">
                 <div className="font-display text-[4.6em]">
-                  HOOPS <span className="text-crimson">BATTLE</span>
+                  HOOPS <span className="text-flame">BATTLE</span>
                 </div>
                 <div className="mt-[0.4em] truncate font-cond text-[3.3em] font-bold uppercase tracking-wider text-chalk/65">
                   {a.short} {m.scoreA}–{m.scoreB} {b.short} · {ed.label}
@@ -387,7 +387,7 @@ function ScoreSlide({ a, b, m, final, margin, context }: Ctx & { margin: number;
         </motion.div>
       ))}
       <motion.div className="mt-[7em] border-t border-white/15 pt-[4em]" initial={{ opacity: 0, y: '2em' }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1, duration: 0.6, ease: EASE }}>
-        <div className="font-display text-[9em] leading-none text-crimson">{margin === 0 ? 'Égalité' : `${margin} point${margin > 1 ? 's' : ''} d’écart`}</div>
+        <div className="font-display text-[9em] leading-none text-flame">{margin === 0 ? 'Égalité' : `${margin} point${margin > 1 ? 's' : ''} d’écart`}</div>
         <div className="mt-[0.8em] font-cond text-[4em] font-bold uppercase leading-tight tracking-wide text-chalk/75">{context}</div>
       </motion.div>
     </div>
@@ -420,7 +420,7 @@ function DuelSlide({ pa, pb }: { pa: Perf; pb: Perf }) {
   const tie = pa.line.pts === pb.line.pts;
   return (
     <div className="absolute inset-0 flex flex-col justify-center gap-[5em] bg-ink px-[7em] pt-[14em]">
-      <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${pa.team?.color ?? '#123c8c'}44, transparent 42%, transparent 58%, ${pb.team?.color ?? '#e0185a'}44)` }} />
+      <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${pa.team?.color ?? '#123c8c'}44, transparent 42%, transparent 58%, ${pb.team?.color ?? '#ee4f14'}44)` }} />
       <div className="relative">
         <Eyebrow>Le duel</Eyebrow>
         <div className="mt-[0.3em] font-display text-[10em] leading-[0.9]">{tie ? `${pa.line.pts} partout` : 'Les deux meilleurs marqueurs'}</div>
@@ -429,7 +429,7 @@ function DuelSlide({ pa, pb }: { pa: Perf; pb: Perf }) {
       <PerfRow p={pa} delay={0.45} />
       <motion.div className="relative flex items-center gap-[3em]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}>
         <div className="h-px flex-1 bg-white/20" />
-        <span className="font-display text-[6em] text-crimson">VS</span>
+        <span className="font-display text-[6em] text-flame">VS</span>
         <div className="h-px flex-1 bg-white/20" />
       </motion.div>
       <PerfRow p={pb} delay={1} right />
@@ -497,7 +497,7 @@ function NumberSlide({ s }: { s: Extract<Slide, { kind: 'number' }> }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-[8em] text-center" style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(247,168,35,0.22), #05070f 65%)' }}>
       <Eyebrow>Le chiffre du match</Eyebrow>
-      <motion.div className="stat-num mt-[0.1em] bg-gradient-to-b from-amber-hot via-amber to-crimson bg-clip-text text-[62em] leading-[0.9] text-transparent" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 13, stiffness: 120, delay: 0.25 }}>
+      <motion.div className="stat-num mt-[0.1em] bg-gradient-to-b from-amber-hot via-amber to-flame bg-clip-text text-[62em] leading-[0.9] text-transparent" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 13, stiffness: 120, delay: 0.25 }}>
         <CountUp to={s.value} duration={1.3} />
       </motion.div>
       <Slam text={s.label.toUpperCase()} className="font-display text-[10.5em] leading-[0.92]" delay={0.9} />
@@ -531,7 +531,7 @@ function RoadSlide({ s, a, b }: { s: Extract<Slide, { kind: 'road' }>; a: Team; 
             {steps.length ? (
               steps.map((st, j) => (
                 <motion.div key={st.match.id} className="flex items-center gap-[0.9em] font-cond text-[4em] font-bold uppercase" initial={{ opacity: 0, x: '-1em' }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.5 + j * 0.15 }}>
-                  <span className={`grid h-[1.55em] w-[1.55em] shrink-0 place-items-center rounded-full text-[0.8em] font-extrabold ${st.won ? 'bg-win text-ink' : 'bg-crimson text-white'}`}>{st.won ? 'V' : 'D'}</span>
+                  <span className={`grid h-[1.55em] w-[1.55em] shrink-0 place-items-center rounded-full text-[0.8em] font-extrabold ${st.won ? 'bg-win text-ink' : 'bg-flame text-white'}`}>{st.won ? 'V' : 'D'}</span>
                   <span className="min-w-0 flex-1 truncate text-chalk/80">contre {st.opponent?.name ?? '—'}</span>
                   <span className="stat-num text-[1.25em]">
                     {st.pf}-{st.pa}
@@ -568,7 +568,7 @@ function RunSlide({ s, periods }: { s: Extract<Slide, { kind: 'run' }>; periods?
 }
 
 /* ---------- 8. les champions ---------- */
-const CONFETTI = Array.from({ length: 42 }, (_, i) => ({ x: (i * 37) % 100, d: (i * 0.13) % 2.4, r: (i * 47) % 360, c: ['#f7a823', '#e0185a', '#f4f1ea', '#ffc34d'][i % 4], w: 1.2 + ((i * 7) % 5) * 0.35 }));
+const CONFETTI = Array.from({ length: 42 }, (_, i) => ({ x: (i * 37) % 100, d: (i * 0.13) % 2.4, r: (i * 47) % 360, c: ['#f7a823', '#ee4f14', '#f4f1ea', '#ffc34d'][i % 4], w: 1.2 + ((i * 7) % 5) * 0.35 }));
 
 function ChampionSlide({ team, edLabel }: { team: Team; edLabel: string }) {
   const reduce = useReducedMotion();
@@ -603,15 +603,15 @@ function ChampionSlide({ team, edLabel }: { team: Team; edLabel: string }) {
 function Outro({ m, onShare, onReplay }: Ctx) {
   const btn = 'flex w-full items-center justify-center gap-[0.6em] rounded-full py-[0.95em] font-cond text-[4.2em] font-extrabold uppercase tracking-wider transition active:scale-[0.97]';
   return (
-    <div className="absolute inset-0 flex flex-col justify-center px-[8em] pt-[10em]" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(224,24,90,0.28), #05070f 62%)' }}>
+    <div className="absolute inset-0 flex flex-col justify-center px-[8em] pt-[10em]" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(238,79,20,0.28), #05070f 62%)' }}>
       <Eyebrow>Fin du film</Eyebrow>
       <div className="mt-[0.4em] font-display text-[15em] leading-[0.88]">
         À toi
         <br />
-        <span className="text-crimson">de jouer</span>
+        <span className="text-flame">de jouer</span>
       </div>
       <div data-no-tap className="mt-[8em] grid gap-[3em]">
-        <button onClick={onShare} className={`${btn} bg-gradient-to-r from-crimson to-[#ff5a3d] text-white shadow-[0_2em_6em_-2em_rgba(224,24,90,0.8)]`}>
+        <button onClick={onShare} className={`${btn} bg-gradient-to-r from-flame to-[#ff5a3d] text-white shadow-[0_2em_6em_-2em_rgba(238,79,20,0.8)]`}>
           <Share2 className="h-[1em] w-[1em]" /> Partager le résultat
         </button>
         <button onClick={onReplay} className={`${btn} bg-white/[0.07] ring-1 ring-white/15`}>
@@ -622,7 +622,7 @@ function Outro({ m, onShare, onReplay }: Ctx) {
         </Link>
       </div>
       <p className="mt-[7em] font-cond text-[3.5em] leading-snug text-chalk/55">
-        Ce film est généré automatiquement à partir de la feuille de match : aucune donnée inventée. Chaque match de l’Édition II aura le sien, dès le coup de sifflet final.
+        Ce film est généré automatiquement à partir de la feuille de match : aucune donnée inventée. Chaque match de l’Édition III aura le sien, dès le coup de sifflet final.
       </p>
     </div>
   );

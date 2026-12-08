@@ -68,7 +68,7 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
             <span className="text-fire">ovation</span>
           </motion.h1>
           <motion.p className="mt-6 max-w-xl text-lg text-chalk/75 md:text-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-            Avant d’écrire l’Édition II, on se lève pour ceux qui ont écrit la première. {nums.teams} équipes, {nums.players} joueurs, {nums.points.toLocaleString('fr-FR')} points.
+            Avant d’écrire l’Édition III, on se lève pour ceux qui ont écrit la première. {nums.teams} équipes, {nums.players} joueurs, {nums.points.toLocaleString('fr-FR')} points.
             Voici leur histoire.
           </motion.p>
         </div>
@@ -84,7 +84,7 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
         </Reveal>
         <div className="mt-14 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {([
-            ['Points', nums.points, 'crimson'],
+            ['Points', nums.points, 'flame'],
             ['Matchs', nums.matches, 'chalk'],
             ['Joueurs', nums.players, 'chalk'],
             ['Tirs à 3 pts', nums.threes, 'amber'],
@@ -95,7 +95,7 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
           ] as const).map(([label, v, tone], i) => (
             <Reveal key={label} delay={i * 0.04}>
               <div className="panel relative overflow-hidden p-5 md:p-7">
-                <div className={`stat-num text-5xl md:text-7xl ${tone === 'crimson' ? 'text-crimson' : tone === 'amber' ? 'text-amber' : 'text-chalk'}`}>
+                <div className={`stat-num text-5xl md:text-7xl ${tone === 'flame' ? 'text-flame' : tone === 'amber' ? 'text-amber' : 'text-chalk'}`}>
                   <CountUp to={v} />
                 </div>
                 <div className="mt-2 font-cond text-sm font-bold uppercase tracking-[0.2em] text-chalk/50">{label}</div>
@@ -289,7 +289,7 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
           <Chapter n="05" label="Les records" />
           <Reveal>
             <h2 className="font-display text-5xl md:text-7xl">
-              À battre en <span className="text-blaze">Édition II</span>
+              À battre en <span className="text-blaze">Édition III</span>
             </h2>
           </Reveal>
           <div className="mt-12 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -346,7 +346,7 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
         </div>
         <div className="mt-16 flex justify-center">
           <Link to="/" className="btn btn-primary">
-            Place à l’Édition II <ArrowRight size={18} />
+            Place à l’Édition III <ArrowRight size={18} />
           </Link>
         </div>
       </section>

@@ -44,7 +44,7 @@ export function Avatar({ src, name, size = 48, em, color = '#123c8c', className 
 
 export function LiveBadge({ label = 'Live', className = '' }: { label?: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full bg-crimson/15 px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-[0.2em] text-crimson-hot ring-1 ring-crimson/40 ${className}`}>
+    <span className={`inline-flex items-center gap-2 rounded-full bg-flame/15 px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-[0.2em] text-flame-hot ring-1 ring-flame/40 ${className}`}>
       <span className="live-dot" /> {label}
     </span>
   );
@@ -130,7 +130,7 @@ export function Marquee({ items }: { items: ReactNode[] }) {
         {[...items, ...items].map((it, i) => (
           <div key={i} className="flex items-center gap-10 font-cond text-sm font-bold uppercase tracking-[0.25em] text-chalk/70">
             {it}
-            <span className="text-crimson">✦</span>
+            <span className="text-flame">✦</span>
           </div>
         ))}
       </div>

@@ -1,4 +1,4 @@
-/* Les vidéos de l'Édition I, réencodées pour le feed (générées le 7 décembre 2026).
+/* Les vidéos de l'Édition II, réencodées pour le feed (générées le 7 décembre 2026).
  * L'original (14 à 42 Mo, .mov d'iPhone) → une version 720p (~2 Mo) et une version légère 432p (~1 Mo),
  * plus une affiche (~30 Ko) et une image floue de quelques octets. Clé : l'adresse d'origine dans la base. */
 export interface ArchiveMedia { hd: string; lite: string; poster: string; lqip: string; color: string; w: number; h: number; dur: number; hdBytes: number; liteBytes: number; origBytes: number }

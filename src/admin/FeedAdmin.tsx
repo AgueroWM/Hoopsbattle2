@@ -95,7 +95,7 @@ export default function FeedAdmin({ t }: { t: Tournament }) {
       <div className="mb-3 mt-10 font-cond text-xs font-bold uppercase tracking-[0.2em] text-chalk/45">Dans le feed · {EVENT.editions[EVENT.currentEdition].label}</div>
       {!ed2.length ? (
         <Card>
-          <p className="text-sm text-chalk/55">Rien de publié pour l’instant. Le feed montre en attendant les vidéos de l’Édition I.</p>
+          <p className="text-sm text-chalk/55">Rien de publié pour l’instant. Le feed montre en attendant les vidéos de l’Édition II.</p>
         </Card>
       ) : (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-7">
@@ -196,7 +196,7 @@ function Composer({ t, onDone, toast }: { t: Tournament; onDone: () => void; toa
           </button>
           <input ref={input} type="file" accept={kind === 'image' ? 'image/*' : 'video/mp4,video/quicktime,video/webm,video/*'} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
           {file && <p className="text-xs text-chalk/50">{file.name} · {fmtBytes(file.size)}</p>}
-          {heavy && <p className="rounded-xl bg-crimson/15 p-3 text-sm text-crimson-hot ring-1 ring-crimson/40">Trop lourde pour le feed ({fmtBytes(file!.size)}). Publie-la sur YouTube (en Short) et colle le lien : elle s’adaptera au réseau de chacun.</p>}
+          {heavy && <p className="rounded-xl bg-flame/15 p-3 text-sm text-flame-hot ring-1 ring-flame/40">Trop lourde pour le feed ({fmtBytes(file!.size)}). Publie-la sur YouTube (en Short) et colle le lien : elle s’adaptera au réseau de chacun.</p>}
           {mov && !heavy && <p className="rounded-xl bg-amber/10 p-3 text-xs text-amber ring-1 ring-amber/30">Vidéo d’iPhone (.mov) : certains téléphones Android ne la liront pas. Si possible, publie-la sur YouTube et colle le lien.</p>}
         </>
       )}
@@ -220,7 +220,7 @@ function Composer({ t, onDone, toast }: { t: Tournament; onDone: () => void; toa
         </Field>
       </div>
 
-      {err && <p className="text-sm text-crimson-hot">{err}</p>}
+      {err && <p className="text-sm text-flame-hot">{err}</p>}
       {progress !== null && (
         <div className="h-2 overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-gradient-to-r from-amber to-ember transition-[width] duration-300" style={{ width: `${Math.max(4, progress * 100)}%` }} />

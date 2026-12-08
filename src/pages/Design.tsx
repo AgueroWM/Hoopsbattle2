@@ -14,7 +14,7 @@ import { Status } from '../admin/ui';
 /* ------------------------------------------------------------------
    /design — le système Hoops Battle, vivant.
    Les composants affichés ici sont les vrais composants du site,
-   alimentés par les vraies données de l'Édition I.
+   alimentés par les vraies données de l'Édition II.
 ------------------------------------------------------------------- */
 
 const COLORS: { name: string; v: string; role: string }[] = [
@@ -23,8 +23,8 @@ const COLORS: { name: string; v: string; role: string }[] = [
   { name: 'deep', v: '#0f1730', role: 'Surfaces profondes, dégradés.' },
   { name: 'chalk', v: '#f4f1ea', role: 'Texte. Un blanc craie, jamais pur.' },
   { name: 'muted', v: '#8b93a7', role: 'Texte discret, légendes.' },
-  { name: 'crimson', v: '#e0185a', role: 'L’action : boutons, « BATTLE », direct.' },
-  { name: 'crimson-hot', v: '#ff3d7a', role: 'Survol, erreurs, alertes.' },
+  { name: 'flame', v: '#ee4f14', role: 'L’action : boutons, « BATTLE », direct.' },
+  { name: 'flame-hot', v: '#ff6b2c', role: 'Survol, erreurs, alertes.' },
   { name: 'amber', v: '#f7a823', role: 'Le ballon : titres d’étape, records, champions.' },
   { name: 'amber-hot', v: '#ffc34d', role: 'Reflets, dégradés dorés.' },
   { name: 'navy', v: '#123c8c', role: 'La marque (logo), informations.' },
@@ -59,10 +59,10 @@ export default function Design() {
       <header className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="eyebrow">Design system · V3</div>
         <h1 className="font-display text-6xl md:text-9xl">
-          Le système <span className="text-crimson">Hoops Battle</span>
+          Le système <span className="text-flame">Hoops Battle</span>
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-chalk/70">
-          Tout ce qui fait qu’un écran ressemble à Hoops Battle, du téléphone dans les gradins à l’écran géant. Les composants ci-dessous sont les vrais, branchés sur les vraies données de l’Édition I.
+          Tout ce qui fait qu’un écran ressemble à Hoops Battle, du téléphone dans les gradins à l’écran géant. Les composants ci-dessous sont les vrais, branchés sur les vraies données de l’Édition II.
         </p>
       </header>
 
@@ -87,7 +87,7 @@ export default function Design() {
             ['Une seule voix', 'Le tutoiement, des phrases courtes, du français du Congo. On parle comme le speaker du tournoi, pas comme un formulaire administratif.'],
           ].map(([h, d], i) => (
             <div key={h} className="panel p-6">
-              <div className="font-display text-5xl text-crimson">{String(i + 1).padStart(2, '0')}</div>
+              <div className="font-display text-5xl text-flame">{String(i + 1).padStart(2, '0')}</div>
               <div className="mt-3 font-display text-3xl">{h}</div>
               <p className="mt-2 text-sm text-chalk/65">{d}</p>
             </div>
@@ -110,7 +110,7 @@ export default function Design() {
                 ['#05070f', 62],
                 ['#0f1730', 14],
                 ['#f4f1ea', 10],
-                ['#e0185a', 7],
+                ['#ee4f14', 7],
                 ['#f7a823', 5],
                 ['#29d391', 2],
               ].map(([c, w]) => (
@@ -122,7 +122,7 @@ export default function Design() {
           <div className="panel p-6">
             <div className="eyebrow">Couleurs d’équipe</div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {['#e0185a', '#f7a823', '#2f6bff', '#29d391', '#a855f7', '#ff6b35', '#14b8a6', '#facc15', '#ec4899', '#60a5fa'].map((c) => (
+              {['#ee4f14', '#f7a823', '#2f6bff', '#29d391', '#a855f7', '#ff6b35', '#14b8a6', '#facc15', '#ef4444', '#60a5fa'].map((c) => (
                 <span key={c} className="h-8 w-8 rounded-full ring-2 ring-white/10" style={{ background: c }} title={c} />
               ))}
             </div>
@@ -151,7 +151,7 @@ export default function Design() {
               {[
                 ['Titre de page', <span className="font-display text-5xl">Les équipes</span>, 'font-display text-7xl md:text-9xl'],
                 ['Titre de section', <span className="font-display text-3xl">Le classement</span>, 'font-display text-4xl md:text-6xl'],
-                ['Sur-titre', <span className="eyebrow">Édition II · préparation</span>, '.eyebrow'],
+                ['Sur-titre', <span className="eyebrow">Édition III · préparation</span>, '.eyebrow'],
                 ['Chiffre', <span className="stat-num text-4xl text-amber">26</span>, '.stat-num (chiffres tabulaires)'],
                 ['Texte', <span className="text-chalk/75">Une phrase courte qui explique.</span>, 'text-base text-chalk/75'],
               ].map(([l, ex, c]) => (
@@ -201,7 +201,7 @@ export default function Design() {
               {noPhoto && <Avatar src={null} name={noPhoto.name} size={64} color={tt.teams.get(noPhoto.teamId ?? -1)?.color} />}
             </div>
           </Spec>
-          <Spec title="Score incrusté" where="Live, YouTube, écran géant. Ici : la vraie finale de l’Édition I.">
+          <Spec title="Score incrusté" where="Live, YouTube, écran géant. Ici : la vraie finale de l’Édition II.">
             {final && <ScoreBug t={tt} m={final} />}
             <div className="mt-4 flex items-center gap-6">
               <FoulPips n={3} />
@@ -233,7 +233,7 @@ export default function Design() {
           {mvp && (
             <Spec title="Carte joueur" where="À collectionner et partager. Penche ton téléphone.">
               <div className="mx-auto w-56">
-                <HoloCard player={mvp} team={a ?? null} ratings={ratings} edition="Édition I" />
+                <HoloCard player={mvp} team={a ?? null} ratings={ratings} edition="Édition II" />
               </div>
             </Spec>
           )}
@@ -288,7 +288,7 @@ export default function Design() {
         <div className="grid gap-3">
           {[
             ['Dates bientôt annoncées', 'Rendez-vous le 15 janvier ! (si rien n’est signé)'],
-            ['Le casting de l’Édition II arrive', '20 équipes déjà inscrites (si ce n’est pas vrai)'],
+            ['Le casting de l’Édition III arrive', '20 équipes déjà inscrites (si ce n’est pas vrai)'],
             ['Touche pour avancer', 'Cliquez ici pour continuer'],
             ['Choisi par les stats · le plus grand impact du match', 'Élu MVP (si personne n’a voté)'],
             ['Chiffres simulés · aperçu de l’interface', 'Un classement inventé, sans étiquette'],
@@ -298,9 +298,9 @@ export default function Design() {
                 <Check size={18} className="mt-0.5 shrink-0 text-win" />
                 <span className="font-cond text-lg font-bold uppercase">{ok}</span>
               </div>
-              <div className="flex items-start gap-3 rounded-2xl bg-crimson/10 p-4 ring-1 ring-crimson/25">
-                <X size={18} className="mt-0.5 shrink-0 text-crimson-hot" />
-                <span className="text-chalk/70 line-through decoration-crimson/60">{no}</span>
+              <div className="flex items-start gap-3 rounded-2xl bg-flame/10 p-4 ring-1 ring-flame/25">
+                <X size={18} className="mt-0.5 shrink-0 text-flame-hot" />
+                <span className="text-chalk/70 line-through decoration-flame/60">{no}</span>
               </div>
             </div>
           ))}
@@ -388,7 +388,7 @@ function RevealDemo({ team }: { team: Parameters<typeof TeamReveal>[0]['team'] }
       </div>
       <div className="@container relative aspect-video bg-ink">
         <div key={k} className="absolute inset-0" style={{ fontSize: '1cqw' }}>
-          <TeamReveal team={team} label="Champion · Édition I" />
+          <TeamReveal team={team} label="Champion · Édition II" />
         </div>
       </div>
     </div>

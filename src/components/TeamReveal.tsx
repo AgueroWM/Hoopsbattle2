@@ -10,7 +10,7 @@ import { TeamLogo } from './ui';
  *  0,8 s  le nom claque lettre par lettre, le code géant passe derrière
  */
 export function TeamReveal({ team, label = 'Nouvelle équipe', sub, className = '' }: { team: Team; label?: string; sub?: string; className?: string }) {
-  const color = team.color || '#e0185a';
+  const color = team.color || '#ee4f14';
   return (
     <div className={`relative h-full w-full overflow-hidden ${className}`}>
       {/* rideau couleur */}

@@ -10,7 +10,7 @@
 
 /* ------------------------------------------------------------------
    HOOPS BATTLE — design tokens
-   Couleurs tirées du logo : marine, ambre (ballon), cramoisi (titre)
+   Couleurs : marine, ambre et orange (le ballon). Pas de rose.
 ------------------------------------------------------------------- */
 @theme {
   --color-ink: #05070f;
@@ -21,11 +21,11 @@
   --color-navy-bright: #2f6bff;
   --color-amber: #f7a823;
   --color-amber-hot: #ffc34d;
-  /* l'orange du ballon : une touche chaude entre l'ambre et le cramoisi (dégradés, halos, bronze) */
+  /* l'orange du ballon : entre l'ambre et l'orange brûlé (dégradés, halos, bronze) */
   --color-ember: #ff7a1f;
   --color-ember-hot: #ff9a4d;
-  --color-crimson: #e0185a;
-  --color-crimson-hot: #ff3d7a;
+  --color-flame: #ee4f14;
+  --color-flame-hot: #ff6b2c;
   --color-chalk: #f4f1ea;
   --color-muted: #8b93a7;
   --color-win: #29d391;
@@ -156,7 +156,7 @@
     padding-right: 0.04em; /* Anton penche un peu : la dernière lettre ne doit pas être rognée */
   }
   .text-fire { background-image: linear-gradient(100deg, var(--color-amber-hot) 0%, var(--color-amber) 35%, var(--color-ember) 100%); }
-  .text-blaze { background-image: linear-gradient(100deg, var(--color-crimson) 0%, var(--color-crimson-hot) 45%, var(--color-ember) 100%); }
+  .text-blaze { background-image: linear-gradient(100deg, var(--color-flame) 0%, var(--color-flame-hot) 45%, var(--color-ember) 100%); }
 
   /* classements : la scène, les projecteurs, les marches du podium */
   .rk-rays {
@@ -217,7 +217,7 @@
   }
   .btn:active { transform: scale(0.96); }
   .btn-primary {
-    background: linear-gradient(115deg, var(--color-crimson) -15%, #ff4a2e 40%, var(--color-ember) 100%);
+    background: linear-gradient(115deg, var(--color-flame) -15%, #ff4a2e 40%, var(--color-ember) 100%);
     color: white;
     box-shadow: 0 10px 40px -12px rgb(255 90 40 / 0.75);
   }
@@ -227,7 +227,7 @@
   .btn-ghost:hover { background: rgb(255 255 255 / 0.12); }
 
   .live-dot {
-    width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-crimson-hot);
+    width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-flame-hot);
     box-shadow: 0 0 0 4px rgb(255 61 122 / 0.25);
     animation: var(--animate-pulse-live);
   }

@@ -6,7 +6,7 @@ import type { EditionInfo, Highlight, Match, MatchStatus, Play, Player, StatLine
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
-const TEAM_PALETTE = ['#e0185a', '#f7a823', '#2f6bff', '#29d391', '#a855f7', '#ff6b35', '#14b8a6', '#facc15', '#ec4899', '#60a5fa'];
+const TEAM_PALETTE = ['#ee4f14', '#f7a823', '#2f6bff', '#29d391', '#a855f7', '#ff6b35', '#14b8a6', '#facc15', '#ef4444', '#60a5fa'];
 const POSTERS = new Set([15, 18, 19, 20, 21, 22, 25, 26]);
 const num = (v: unknown, d = 0) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 
@@ -180,7 +180,7 @@ async function loadDemo(): Promise<Tournament> {
 
 /* ------------------------------------------------------------------
    État de la base, pour que le site ne casse jamais :
-   - demo            pas de base branchée : archive de l'Édition I
+   - demo            pas de base branchée : archive de l'Édition II
    - ok              base en direct
    - empty           base branchée, tables créées, mais encore vide
    - schema-missing  base branchée mais tables absentes (01_schema.sql pas encore lancé)

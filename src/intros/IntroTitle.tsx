@@ -18,7 +18,7 @@ export function IntroTitle({ show, slam = true, className = '' }: { show: boolea
       </motion.div>
       <div className="mt-[0.35em] flex flex-wrap items-baseline justify-center gap-x-[0.22em] font-display leading-[0.84]" style={{ fontSize: 'min(17cqw, 10.5rem)' }}>
         {['HOOPS', 'BATTLE'].map((w, wi) => (
-          <span key={w} className={`flex ${wi === 1 ? 'text-crimson' : 'text-chalk'}`}>
+          <span key={w} className={`flex ${wi === 1 ? 'text-flame' : 'text-chalk'}`}>
             {w.split('').map((ch, i) => (
               <motion.span
                 key={i}

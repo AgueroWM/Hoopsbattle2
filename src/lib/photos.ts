@@ -34,7 +34,7 @@ const essaiSave = (list: Photo[]) => {
 
 const MESSAGES: Record<string, string> = {
   trop_de_photos: 'Doucement : 5 photos au plus toutes les 10 minutes.',
-  match_invalide: 'Les photos s’envoient pendant les matchs de l’Édition II.',
+  match_invalide: 'Les photos s’envoient pendant les matchs de l’Édition III.',
   setup: 'L’envoi de photos n’est pas encore ouvert.',
   offline: 'Pas de réseau : la photo n’est pas partie. Réessaie.',
   photo_invalide: 'Cette photo n’a pas pu être enregistrée. Réessaie.',

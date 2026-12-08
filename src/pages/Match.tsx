@@ -16,6 +16,7 @@ import { ScoreConnection } from '../components/ScoreConnection';
 import Stream from '../components/Stream';
 import { PhotoSend, PhotoWall } from '../components/Photos';
 import { photosOpen } from '../lib/photos';
+import { testStreamOn } from '../lib/edition';
 import { EVENT } from '../config/event';
 import NotFound from './NotFound';
 import { on } from '../config/features';
@@ -78,7 +79,7 @@ export default function MatchPage() {
                   <motion.span key={`a${m.scoreA}`} initial={{ scale: 1.3, color: '#f7a823' }} animate={{ scale: 1, color: w === m.teamB ? 'rgba(244,241,234,0.4)' : '#f4f1ea' }} className="stat-num text-6xl md:text-[9rem]">
                     {m.scoreA}
                   </motion.span>
-                  <span className="font-display text-3xl text-crimson md:text-6xl">–</span>
+                  <span className="font-display text-3xl text-flame md:text-6xl">–</span>
                   <motion.span key={`b${m.scoreB}`} initial={{ scale: 1.3, color: '#f7a823' }} animate={{ scale: 1, color: w === m.teamA ? 'rgba(244,241,234,0.4)' : '#f4f1ea' }} className="stat-num text-6xl md:text-[9rem]">
                     {m.scoreB}
                   </motion.span>
@@ -107,9 +108,10 @@ export default function MatchPage() {
           )}
         </div>
 
-        {(m.stream || (m.status !== 'finished' && m.editionId === EVENT.currentEdition && on('directTest'))) && (
+        {/* le direct du match ; avant le tournoi seulement, le direct de test sur un match à venir */}
+        {(m.stream || (m.status === 'live' && m.editionId === EVENT.currentEdition) || (m.status === 'scheduled' && m.editionId === EVENT.currentEdition && testStreamOn(t!))) && (
           <div className="mt-6">
-            <Stream source={m.stream} live={m.status === 'live'} demo={!m.stream} />
+            <Stream source={m.stream} live={m.status === 'live'} demo={!m.stream && m.status === 'scheduled'} />
           </div>
         )}
 
@@ -226,7 +228,7 @@ function BoxScore({ team, lines, onShare, tt, matchId, totals }: { team: Team; l
                     </td>
                   ))}
                   <td className="px-3 text-right">
-                    {on('partage') && <button onClick={() => onShare(p.id)} className="grid h-8 w-8 place-items-center rounded-full bg-white/5 text-chalk/60 hover:bg-crimson hover:text-white" aria-label={`Partager la fiche de ${p.name}`}>
+                    {on('partage') && <button onClick={() => onShare(p.id)} className="grid h-8 w-8 place-items-center rounded-full bg-white/5 text-chalk/60 hover:bg-flame hover:text-white" aria-label={`Partager la fiche de ${p.name}`}>
                       <Share2 size={14} />
                     </button>}
                   </td>

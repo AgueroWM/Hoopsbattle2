@@ -165,7 +165,7 @@ export default function PlayersAdmin({ t }: { t: Tournament }) {
                       ))}
                     </select>
                     <button type="button" className="px-2 py-2 text-sm text-amber underline" onClick={() => setLinking(linking === p.id ? null : p.id)}>
-                      {p.archivePlayerId ? 'Fiche Édition I reliée' : 'Relier à l’Édition I'}
+                      {p.archivePlayerId ? 'Fiche Édition II reliée' : 'Relier à l’Édition II'}
                     </button>
                     {linking === p.id && <label className="basis-full text-sm text-chalk/75">
                       Fiche historique de {p.name}
@@ -186,7 +186,7 @@ export default function PlayersAdmin({ t }: { t: Tournament }) {
                         const r = await deletePlayer(p.id);
                         r.ok ? after('Joueur retiré') : toast.show(r.error || 'Échec', false);
                       }}
-                      className="rounded-full p-2 text-chalk/30 hover:bg-crimson/15 hover:text-crimson-hot"
+                      className="rounded-full p-2 text-chalk/30 hover:bg-flame/15 hover:text-flame-hot"
                       aria-label="Retirer"
                     >
                       <Trash2 size={16} />

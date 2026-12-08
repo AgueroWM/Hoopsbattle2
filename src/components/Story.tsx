@@ -5,7 +5,7 @@ import type { Highlight } from '../data/types';
 export function Chapter({ n, label }: { n: string; label: string }) {
   return (
     <div className="mb-8 flex items-center gap-4">
-      <span className="font-display text-2xl text-crimson">{n}</span>
+      <span className="font-display text-2xl text-flame">{n}</span>
       <span className="h-px w-12 bg-white/20" />
       <span className="eyebrow !text-chalk/60">{label}</span>
     </div>
@@ -27,7 +27,7 @@ export function HighlightTile({ h, playerName }: { h: Highlight; playerName?: st
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
           {h.mediaType === 'video' && (
-            <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/15 backdrop-blur transition group-hover:scale-110 group-hover:bg-crimson">
+            <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/15 backdrop-blur transition group-hover:scale-110 group-hover:bg-flame">
               <Play size={22} fill="currentColor" />
             </span>
           )}

@@ -7,6 +7,7 @@ import { on } from '../config/features';
 import { fmtDay, fmtTime } from '../lib/format';
 import { TeamLogo } from '../components/ui';
 import { Card, Head } from './ui';
+import { ADMIN_PATH, CONSOLE_PATH } from '../config/acces';
 
 /* ------------------------------------------------------------------
    « Saisie des stats » : la page d'accueil des statisticiens (et un onglet de la Direction).
@@ -36,7 +37,7 @@ export default function MatchDay({ t }: { t: Tournament }) {
 
       <div className="space-y-6">
         {waiting > 0 && on('photosPublic') && (
-          <Link to="/admin/feed" className="flex items-center gap-3 rounded-2xl bg-amber/12 px-4 py-3 ring-1 ring-amber/40">
+          <Link to={`${ADMIN_PATH}/feed`} className="flex items-center gap-3 rounded-2xl bg-amber/12 px-4 py-3 ring-1 ring-amber/40">
             <Camera size={18} className="text-amber" />
             <span className="flex-1 font-cond text-sm font-extrabold uppercase tracking-wider">{waiting} photo{waiting > 1 ? 's' : ''} du public à valider</span>
             <span className="font-cond text-xs font-bold uppercase text-amber">Voir →</span>
@@ -50,14 +51,14 @@ export default function MatchDay({ t }: { t: Tournament }) {
           <Card>
             <div className="font-display text-2xl">Aucun match programmé</div>
             <p className="mt-1 text-sm text-chalk/60">Les matchs apparaîtront ici dès qu’ils seront dans le calendrier.</p>
-            <Link to="/admin/calendrier" className="btn btn-ghost mt-4 !py-2 text-sm">
+            <Link to={`${ADMIN_PATH}/calendrier`} className="btn btn-ghost mt-4 !py-2 text-sm">
               Ouvrir le calendrier
             </Link>
           </Card>
         )}
 
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          <Shortcut to="/admin/slam-dunk" icon={Flame} label="Slam dunk" sub="Piloter le concours" />
+          <Shortcut to={`${ADMIN_PATH}/slam-dunk`} icon={Flame} label="Slam dunk" sub="Piloter le concours" />
           <Shortcut href="/live" icon={Radio} label="Le live" sub="Ce que voit le public" />
         </div>
       </div>
@@ -69,14 +70,14 @@ function Group({ title, matches, t, hot = false }: { title: string; matches: Mat
   if (!matches.length) return null;
   return (
     <section>
-      <div className={`mb-2 font-cond text-xs font-extrabold uppercase tracking-[0.25em] ${hot ? 'text-crimson-hot' : 'text-chalk/45'}`}>{title}</div>
+      <div className={`mb-2 font-cond text-xs font-extrabold uppercase tracking-[0.25em] ${hot ? 'text-flame-hot' : 'text-chalk/45'}`}>{title}</div>
       <div className="space-y-2.5">
         {matches.map((m) => {
           const a = m.teamA !== null ? t.teams.get(m.teamA) : undefined;
           const b = m.teamB !== null ? t.teams.get(m.teamB) : undefined;
           const ready = a && b;
           return (
-            <Card key={m.id} className={`flex flex-wrap items-center gap-4 ${hot ? 'ring-1 ring-crimson/50' : ''} ${m.status === 'finished' ? 'opacity-80' : ''}`}>
+            <Card key={m.id} className={`flex flex-wrap items-center gap-4 ${hot ? 'ring-1 ring-flame/50' : ''} ${m.status === 'finished' ? 'opacity-80' : ''}`}>
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <TeamLogo team={a} size={36} />
                 <div className="min-w-0">
@@ -91,11 +92,11 @@ function Group({ title, matches, t, hot = false }: { title: string; matches: Mat
                 <TeamLogo team={b} size={36} />
               </div>
               {m.status === 'finished' ? (
-                <a href={`/staff?match=${m.id}`} className="btn btn-ghost !py-2 text-xs">
+                <a href={`${CONSOLE_PATH}?match=${m.id}`} className="btn btn-ghost !py-2 text-xs">
                   <PencilLine size={14} /> Corriger
                 </a>
               ) : ready ? (
-                <a href={`/staff?match=${m.id}`} className={`btn ${hot ? 'btn-primary' : 'btn-amber'} !py-2.5 text-sm`}>
+                <a href={`${CONSOLE_PATH}?match=${m.id}`} className={`btn ${hot ? 'btn-primary' : 'btn-amber'} !py-2.5 text-sm`}>
                   <ClipboardList size={16} /> {m.status === 'live' ? 'Reprendre la saisie' : 'Ouvrir la console'}
                 </a>
               ) : (

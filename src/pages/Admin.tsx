@@ -4,8 +4,11 @@ import { Link, NavLink, useParams } from 'react-router';
 import type { Session } from '@supabase/supabase-js';
 import { CalendarClock, CalendarDays, Camera, ClipboardList, ExternalLink, Flame, KeyRound, LayoutDashboard, LogOut, RotateCcw, Shield, Users } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { enterEssai, essai, leaveEssai, live } from '../lib/essai';
-import { getLocal, setLocal } from '../lib/device';
+import { essai, leaveEssai, live } from '../lib/essai';
+import { ADMIN_PATH, CONSOLE_PATH } from '../config/acces';
+import CodeLogin from '../admin/CodeLogin';
+import NotFound from './NotFound';
+import { getLocal } from '../lib/device';
 import { dbHealth, mapTeam, mapPlayer } from '../data/source';
 import { useTournament } from '../data/store';
 import type { Team, Player } from '../data/types';
@@ -23,11 +26,10 @@ import StaffAdmin from '../admin/StaffAdmin';
 import MatchDay from '../admin/MatchDay';
 import FeedAdmin from '../admin/FeedAdmin';
 import SlamDunkAdmin from '../admin/SlamDunkAdmin';
-import { inputCls } from '../admin/ui';
 import { on } from '../config/features';
 
 /* ------------------------------------------------------------------
-   Espace organisation (/admin)
+   Espace organisation (adresse dans config/acces.ts, liée nulle part sur le site public)
    Tout ce qu'il faut pour préparer et faire tourner l'édition, sans ouvrir Supabase.
    - base branchée : Direction (tout) et Statisticiens (tout sauf « Accès »)
    - sans base : mode démo, les changements restent sur cet appareil
@@ -52,7 +54,7 @@ const STATS_SECTIONS = [
   ...SECTIONS.filter((s) => ['equipes', 'joueurs', 'calendrier', 'slam-dunk', ...(on('feed') || on('photosPublic') ? ['feed'] : [])].includes(s.id)),
 ];
 
-/** Version provisoire (8 décembre) : c'est le statisticien qui a l'accès, la partie Direction est fermée.
+/** Site en ligne : seuls les statisticiens entrent ici, la partie Direction est fermée.
     Un compte Direction voit alors l'espace statisticien. Remettre `true` pour la rouvrir. */
 const DIRECTION_OUVERTE = false;
 
@@ -99,7 +101,8 @@ export default function Admin({ children }: { children?: React.ReactNode }) {
   if (!ready) return <Center>Chargement…</Center>;
   // base branchée mais pas encore prête : on explique quoi faire au lieu d'afficher une erreur
   if (!supabase && !essai() && !import.meta.env.DEV) return <Center>Espace organisation indisponible.</Center>;
-  if (live() && !session) return <Login />;
+  // pas connecté : la page de connexion à l'adresse de l'organisation ; ailleurs (labo, répétition…), une page introuvable
+  if (live() && !session) return children ? <NotFound /> : <CodeLogin />;
   if (live() && role === null) return <Center>Vérification des droits…</Center>;
   if (live() && role !== 'admin' && role !== 'stats')
     return (
@@ -110,7 +113,7 @@ export default function Admin({ children }: { children?: React.ReactNode }) {
         </p>
         <div className="mt-6 flex gap-3">
           {role === 'staff' && (
-            <Link to="/staff" className="btn btn-primary">
+            <Link to={CONSOLE_PATH} className="btn btn-primary">
               Console de match
             </Link>
           )}
@@ -132,14 +135,14 @@ function SetupNeeded() {
       <div className="eyebrow mb-3">Base de données</div>
       <div className="font-display text-4xl md:text-5xl">La base est branchée, mais encore vide</div>
       <p className="mt-4 max-w-lg text-sm text-chalk/70">
-        Le site est relié au projet Supabase de l’Édition II, mais ses tables n’existent pas encore. En attendant, le site public affiche l’archive de l’Édition I : rien n’est cassé.
+        Le site est relié au projet Supabase de l’Édition III, mais ses tables n’existent pas encore. En attendant, le site public affiche l’archive de l’Édition II : rien n’est cassé.
       </p>
       <ol className="mt-6 max-w-lg space-y-2 text-left text-sm text-chalk/80">
         <li>
           1. Supabase → <b>SQL Editor</b> → coller et lancer <code className="text-amber">supabase/nouveau-projet/01_schema.sql</code>
         </li>
         <li>
-          2. Puis <code className="text-amber">02_archive_edition1.sql</code> (l’historique de l’Édition I)
+          2. Puis <code className="text-amber">02_archive_edition1.sql</code> (l’historique de l’Édition II)
         </li>
         <li>
           3. Créer ton compte, puis lancer <code className="text-amber">03_premier_compte_direction.sql</code> avec ton email
@@ -189,7 +192,7 @@ function Shell({ email, role }: { email?: string; role: Role }) {
           <Link to="/" className="flex items-center gap-2.5">
             <img src="/brand/logo-badge.webp" alt="" className="h-9 w-9 rounded-full bg-white object-contain" />
             <div className="font-display text-xl leading-none">
-              HOOPS <span className="text-crimson">BATTLE</span>
+              HOOPS <span className="text-flame">BATTLE</span>
               <div className="font-cond text-[10px] font-bold tracking-[0.3em] text-amber">ORGANISATION</div>
             </div>
           </Link>
@@ -211,7 +214,7 @@ function Shell({ email, role }: { email?: string; role: Role }) {
           {sections.map((s) => (
             <NavLink
               key={s.id}
-              to={`/admin${s.id ? `/${s.id}` : ''}`}
+              to={`${ADMIN_PATH}${s.id ? `/${s.id}` : ''}`}
               end
               className={({ isActive }) => `group flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 transition ${isActive ? 'bg-white/[0.09] text-chalk ring-1 ring-white/10' : 'text-chalk/60 hover:bg-white/[0.04] hover:text-chalk'}`}
             >
@@ -227,7 +230,7 @@ function Shell({ email, role }: { email?: string; role: Role }) {
           {(role === 'admin'
             ? [
                 ['/', 'Voir le site'],
-                ['/staff', 'Console (saisie des stats)'],
+                [CONSOLE_PATH, 'Console (saisie des stats)'],
                 ['/overlay', 'Incrustation OBS'],
                 ['/live?demo=1', 'Répétition du direct'],
                 ['/labo', 'Labo et prototypes'],
@@ -235,7 +238,7 @@ function Shell({ email, role }: { email?: string; role: Role }) {
               ]
             : [
                 ['/', 'Voir le site'],
-                ['/staff', 'Console (saisie des stats)'],
+                [CONSOLE_PATH, 'Console (saisie des stats)'],
               ]
           ).map(([to, label]) => (
             <a key={to} href={to} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-chalk/50 hover:text-chalk">
@@ -269,23 +272,6 @@ function Shell({ email, role }: { email?: string; role: Role }) {
                 <RotateCcw size={13} /> Tout effacer
               </button>
             )}
-          </div>
-        )}
-        {essai() && DIRECTION_OUVERTE && (
-          <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-cond text-xs font-bold uppercase tracking-widest text-chalk/50">Mode essai · voir comme</span>
-            {(['admin', 'stats'] as const).map((r) => (
-              <button
-                key={r}
-                onClick={() => {
-                  setLocal('hb_essai_role', r);
-                  location.href = '/admin';
-                }}
-                className={`rounded-full px-3 py-1 font-cond text-xs font-bold uppercase tracking-wider ring-1 ${role === r ? 'bg-amber text-ink ring-amber' : 'bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]'}`}
-              >
-                {ROLE_LABEL[r]}
-              </button>
-            ))}
           </div>
         )}
         {t && <AlertesDirection t={t} />}
@@ -327,46 +313,4 @@ function Shell({ email, role }: { email?: string; role: Role }) {
 
 function Center({ children }: { children: React.ReactNode }) {
   return <div className="flex min-h-dvh flex-col items-center justify-center bg-ink px-6 text-center text-chalk">{children}</div>;
-}
-
-function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  return (
-    <Center>
-      <form
-        className="w-full max-w-sm rounded-3xl bg-white/[0.04] p-8 text-left ring-1 ring-white/10"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setErr(null);
-          const { error } = await supabase!.auth.signInWithPassword({ email, password });
-          if (error) setErr(error.status === 400 ? 'Email ou mot de passe incorrect.' : 'Connexion indisponible. Réessaie dans un instant.');
-          setBusy(false);
-        }}
-      >
-        <div className="eyebrow">Espace organisation</div>
-        <div className="mb-5 mt-1 font-display text-4xl">Connexion</div>
-        <div className="space-y-3">
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Adresse email du compte organisation" placeholder="Email" className={inputCls} />
-          <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Mot de passe" placeholder="Mot de passe" className={inputCls} />
-        </div>
-        {err && <p className="mt-3 text-sm text-crimson-hot">{err}</p>}
-        <button disabled={busy} className="btn btn-primary mt-5 w-full">
-          {busy ? 'Connexion…' : 'Entrer'}
-        </button>
-        <div className="mt-6 border-t border-white/10 pt-5">
-          <button type="button" onClick={() => enterEssai('/admin')} className="btn btn-ghost w-full !py-2.5 text-sm">
-            Essayer sans compte (mode essai)
-          </button>
-          <p className="mt-2 text-center text-[11px] leading-snug text-chalk/45">Tout s’ouvre sur cet appareil seulement, avec l’archive de l’Édition I. Rien n’est envoyé à la base.</p>
-        </div>
-        <Link to="/" className="mt-4 block text-center text-xs text-chalk/40 hover:text-chalk">
-          Retour au site
-        </Link>
-      </form>
-    </Center>
-  );
 }

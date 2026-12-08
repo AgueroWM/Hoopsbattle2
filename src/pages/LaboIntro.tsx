@@ -112,7 +112,7 @@ export default function LaboIntro() {
       </Link>
       <div className="eyebrow mt-6">Labo · L’ouverture du site</div>
       <h1 className="mt-2 font-display text-5xl md:text-7xl">
-        Trois intros. <span className="text-crimson">À toi de choisir.</span>
+        Trois intros. <span className="text-flame">À toi de choisir.</span>
       </h1>
       <p className="mt-4 max-w-2xl text-chalk/70">
         La même scène racontée avec trois techniques : un plan de cinéma rendu dans Blender, une animation 100 % code, et une 3D temps réel qui se joue. Lance-les ici, puis <b className="text-chalk">refais-le sur ton téléphone</b> : les mesures sont prises par l’appareil qui regarde, rien n’est estimé.
@@ -236,7 +236,7 @@ export default function LaboIntro() {
               ))}
               {it.cons.map((p) => (
                 <li key={p} className="flex gap-2 text-chalk/55">
-                  <span className="text-crimson-hot">−</span> {p}
+                  <span className="text-flame-hot">−</span> {p}
                 </li>
               ))}
             </ul>

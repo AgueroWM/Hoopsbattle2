@@ -6,7 +6,7 @@ import { useMatchPlays, useTournament } from '../data/store';
 import { EVENT } from '../config/event';
 import type { Tournament } from '../data/types';
 import { useBigPlay, useReplay } from '../lib/live';
-import { currentLive, currentUpcoming, edition } from '../lib/edition';
+import { currentLive, currentUpcoming, edition, testStreamOn } from '../lib/edition';
 import { BigPlayBanner } from '../components/Broadcast';
 import { gameScore, winnerOf } from '../lib/stats';
 import { fmtDay, fmtTime, periodLabel } from '../lib/format';
@@ -74,21 +74,11 @@ function NoLive({ t }: { t: Tournament }) {
         <div className="flex flex-col gap-6">
           {featured && <MatchRow t={t} m={featured} />}
           {/* avant le tournoi : un vrai direct YouTube de test, pour montrer que la diffusion est branchée */}
-          <Stream source={null} live={false} demo={on('directTest')} archiveTeaser />
+          <Stream source={null} live={false} demo={testStreamOn(t)} archiveTeaser />
         </div>
         <aside className="flex flex-col gap-4">
           <DunkCta />
           {next && on('pronostics') && <PredictionCard t={t} match={next} />}
-          {/* à quoi ressemblera le direct : la finale de l'an dernier, rejouée action par action */}
-          <Link to="/live?demo" className="panel group flex items-center gap-3 p-4 ring-1 ring-white/10 transition hover:bg-white/[0.06]">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-crimson to-ember">
-              <PlayIcon size={18} fill="currentColor" />
-            </span>
-            <div className="min-w-0">
-              <div className="font-display text-2xl leading-none">Voir le direct en démo</div>
-              <div className="mt-0.5 font-cond text-xs font-bold uppercase tracking-wider text-chalk/60">La finale {edition(t, EVENT.currentEdition - 1).label}, rejouée</div>
-            </div>
-          </Link>
           {after.length > 0 && (
             <div>
               <div className="eyebrow mb-3">Ensuite au programme</div>
@@ -203,7 +193,7 @@ function LiveBoard({ t, matchId, demo = false, demoDone = false, topSlot }: { t:
                     <div className="break-words font-cond text-base font-extrabold uppercase leading-tight md:text-2xl">{team?.name ?? 'À déterminer'}</div>
                     <div className={`mt-1 flex justify-center gap-0.5 ${i === 1 ? 'sm:justify-end' : 'sm:justify-start'}`} aria-label={`${fouls} fautes`}>
                       {Array.from({ length: 5 }).map((_, k) => (
-                        <span key={k} className={`h-1.5 w-3 rounded-full ${k < fouls ? (fouls >= 5 ? 'bg-crimson-hot' : 'bg-amber') : 'bg-white/10'}`} />
+                        <span key={k} className={`h-1.5 w-3 rounded-full ${k < fouls ? (fouls >= 5 ? 'bg-flame-hot' : 'bg-amber') : 'bg-white/10'}`} />
                       ))}
                     </div>
                   </div>
@@ -231,7 +221,7 @@ function LiveBoard({ t, matchId, demo = false, demoDone = false, topSlot }: { t:
         <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
           <div className="flex min-w-0 flex-col gap-4">
             {/* pas encore de lien YouTube pour ce match : un vrai direct de test, marqué « Test », plutôt qu'un cadre vide */}
-            <Stream source={m.stream} live={m.status === 'live'} demo={demo || (!m.stream && on('directTest'))} />
+            <Stream source={m.stream} live={m.status === 'live'} demo={demo || (!m.stream && m.status === 'scheduled' && testStreamOn(t))} />
             {/* leaders en direct */}
             <div className="grid grid-cols-2 gap-3">
               {[a, b].map((team) => {
@@ -286,7 +276,7 @@ function LiveBoard({ t, matchId, demo = false, demoDone = false, topSlot }: { t:
               <div className="mt-4 flex items-center justify-center gap-5">
                 <TeamLogo team={a} size={72} ring={winnerOf(m) === a?.id} />
                 <span className="stat-num text-7xl">{m.scoreA}</span>
-                <span className="font-display text-4xl text-crimson">–</span>
+                <span className="font-display text-4xl text-flame">–</span>
                 <span className="stat-num text-7xl">{m.scoreB}</span>
                 <TeamLogo team={b} size={72} ring={winnerOf(m) === b?.id} />
               </div>

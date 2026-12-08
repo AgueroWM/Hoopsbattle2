@@ -111,10 +111,10 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
   const active = !p ? 0 : p.status === 'juges' ? 2 : 1;
 
   return (
-    <Card className="space-y-5 ring-1 ring-crimson/30">
+    <Card className="space-y-5 ring-1 ring-flame/30">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Flame className="text-crimson" size={22} />
+          <Flame className="text-flame" size={22} />
           <div>
             <div className="font-display text-2xl leading-none">Slam dunk · le public 5e juge</div>
             <div className="mt-1 text-xs text-chalk/55">{essai ? 'Mode essai : tout reste sur cet appareil.' : 'Base en direct : chaque étape part sur tous les téléphones et l’écran.'}</div>
@@ -138,7 +138,7 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
           Le concours n’est pas encore installé sur la base : dans Supabase → SQL Editor, lance <code>supabase/nouveau-projet/09_dunk_cinquieme_juge.sql</code>. En attendant, essaie-le en mode essai.
         </p>
       )}
-      {d.state === 'offline' && <p className="text-sm text-crimson-hot">Pas de réseau : la régie réessaie toute seule.</p>}
+      {d.state === 'offline' && <p className="text-sm text-flame-hot">Pas de réseau : la régie réessaie toute seule.</p>}
 
       {d.state === 'ready' && (
         <>
@@ -148,8 +148,8 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
               const done = i < active;
               const on = i === active || (active === 2 && i === 3);
               return (
-                <li key={s.id} className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center ring-1 ${on ? 'bg-crimson/20 ring-crimson/60' : done ? 'bg-win/10 ring-win/30' : 'bg-white/[0.03] ring-white/8'}`}>
-                  {done ? <Check size={16} className="text-win" /> : <s.icon size={16} className={on ? 'text-crimson-hot' : 'text-chalk/40'} />}
+                <li key={s.id} className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center ring-1 ${on ? 'bg-flame/20 ring-flame/60' : done ? 'bg-win/10 ring-win/30' : 'bg-white/[0.03] ring-white/8'}`}>
+                  {done ? <Check size={16} className="text-win" /> : <s.icon size={16} className={on ? 'text-flame-hot' : 'text-chalk/40'} />}
                   <span className={`font-cond text-[10px] font-extrabold uppercase tracking-wider sm:text-xs ${on ? 'text-chalk' : 'text-chalk/50'}`}>
                     {i + 1}. {s.label}
                   </span>
@@ -215,7 +215,7 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
               )}
 
               {p.status === 'vote' && (
-                <div className="flex items-center gap-4 rounded-2xl bg-crimson/12 p-4 ring-1 ring-crimson/40">
+                <div className="flex items-center gap-4 rounded-2xl bg-flame/12 p-4 ring-1 ring-flame/40">
                   <div className="font-display text-6xl leading-none tabular-nums">{Math.ceil(left)}</div>
                   <div className="flex-1">
                     <div className="font-cond text-sm font-extrabold uppercase tracking-wider">{left > 0 ? 'Vote en cours' : 'Clôture…'}</div>
@@ -233,7 +233,7 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
               {p.status === 'juges' && (
                 <div className="space-y-3">
                   <div className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm ring-1 ring-white/10">
-                    Note du public figée : <b className="text-crimson-hot">{fmtNote(p.publicNote)}</b> ({p.publicVotes} vote{p.publicVotes > 1 ? 's' : ''}). Elle reste secrète jusqu’à la révélation.
+                    Note du public figée : <b className="text-flame-hot">{fmtNote(p.publicNote)}</b> ({p.publicVotes} vote{p.publicVotes > 1 ? 's' : ''}). Elle reste secrète jusqu’à la révélation.
                   </div>
                   <JudgeInputs judges={judges} setJudges={setJudges} onEnter={() => notesOk && void reveler(p.id)} />
                   <button onClick={() => void reveler(p.id)} disabled={busy || !notesOk} className="btn btn-primary w-full !py-4 text-base">
@@ -250,7 +250,7 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
                   }
                 }}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-xs text-chalk/45 hover:text-crimson-hot"
+                className="flex items-center gap-1.5 text-xs text-chalk/45 hover:text-flame-hot"
               >
                 <Ban size={13} /> Annuler ce passage (erreur)
               </button>
@@ -309,14 +309,14 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
         </>
       )}
 
-      {msg && <p className={`text-sm ${msg.ok ? 'text-win' : 'text-crimson-hot'}`}>{msg.text}</p>}
+      {msg && <p className={`text-sm ${msg.ok ? 'text-win' : 'text-flame-hot'}`}>{msg.text}</p>}
 
       {d.state === 'ready' && d.passages.length > 0 && !p && (
         <button
           onClick={() => {
             if (confirm(essai ? 'Effacer tous les passages d’essai de cet appareil ?' : 'Effacer TOUS les passages du concours (essais compris) ? Les votes seront perdus. Réservé à la Direction.')) void act(() => engine.effacer(), 'Concours remis à zéro.');
           }}
-          className="text-xs text-chalk/35 underline-offset-2 hover:text-crimson-hot hover:underline"
+          className="text-xs text-chalk/35 underline-offset-2 hover:text-flame-hot hover:underline"
         >
           Effacer les essais (remettre le concours à zéro)
         </button>
@@ -329,7 +329,7 @@ function Current({ t, p }: { t: Tournament; p: DunkPassage }) {
   const who = dunkerOf(t, p);
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 ring-1 ring-white/10">
-      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-crimson" />
+      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-flame" />
       <div className="min-w-0 flex-1">
         <div className="font-cond text-xs font-bold uppercase tracking-widest text-chalk/45">{roundLabel(p.round)} · au dunk</div>
         <div className="truncate font-display text-3xl leading-none">{who.name}</div>
@@ -354,7 +354,7 @@ function JudgeInputs({ judges, setJudges, onEnter }: { judges: string[]; setJudg
               onKeyDown={(e) => e.key === 'Enter' && onEnter()}
               placeholder={`J${i + 1}`}
               aria-label={`Note du juge ${i + 1}`}
-              className={`${inputCls} !py-3 text-center font-display !text-3xl ${bad ? '!ring-crimson' : ''}`}
+              className={`${inputCls} !py-3 text-center font-display !text-3xl ${bad ? '!ring-flame' : ''}`}
             />
           );
         })}

@@ -2,7 +2,7 @@ import type { Match, Play, PlayKind, StatLine, Tournament } from '../data/types'
 
 /**
  * Simulateur de live pour la démo : reconstruit une suite d'actions plausible
- * à partir des stats finales d'un match de l'Édition I, puis la rejoue.
+ * à partir des stats finales d'un match de l'Édition II, puis la rejoue.
  * ⚠️ L'ordre des actions est inventé — affiché comme « simulation ».
  */
 export interface SimScript {

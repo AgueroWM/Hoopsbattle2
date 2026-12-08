@@ -78,7 +78,7 @@ export default function DunkDemo() {
                 <div className="flex items-center gap-[1em]">
                   <img src="/brand/logo-badge.webp" alt="" className="h-[4.2em] w-[4.2em] rounded-full bg-white object-contain ring-[0.2em] ring-amber/60" />
                   <div className="font-display text-[2.6em] leading-none tracking-wide">
-                    HOOPS <span className="text-crimson">BATTLE</span>
+                    HOOPS <span className="text-flame">BATTLE</span>
                     <div className="mt-[0.15em] font-cond text-[0.42em] font-bold tracking-[0.35em] text-amber">SLAM DUNK CONTEST · {EVENT.city.toUpperCase()}</div>
                   </div>
                 </div>
@@ -113,9 +113,9 @@ export default function DunkDemo() {
         {STEPS.map((s, i) => {
           const on = s.id === phase;
           return (
-            <li key={s.id} className={`rounded-2xl p-4 ring-1 transition-colors duration-500 ${on ? 'bg-crimson/15 ring-crimson/60' : 'bg-white/[0.03] ring-white/8'}`}>
+            <li key={s.id} className={`rounded-2xl p-4 ring-1 transition-colors duration-500 ${on ? 'bg-flame/15 ring-flame/60' : 'bg-white/[0.03] ring-white/8'}`}>
               <div className="flex items-center gap-2.5">
-                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-lg leading-none ${on ? 'bg-crimson text-chalk' : 'bg-white/10 text-chalk/60'}`}>{i + 1}</span>
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-lg leading-none ${on ? 'bg-flame text-chalk' : 'bg-white/10 text-chalk/60'}`}>{i + 1}</span>
                 <span className={`font-cond text-base font-extrabold uppercase tracking-wider ${on ? 'text-chalk' : 'text-chalk/70'}`}>{s.title}</span>
               </div>
               <p className={`mt-2 text-sm leading-snug ${on ? 'text-chalk/85' : 'text-chalk/50'}`}>{s.text}</p>

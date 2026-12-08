@@ -60,13 +60,13 @@ export function DunkAlert() {
               transition={{ type: 'spring', damping: 26, stiffness: 260 }}
             >
               <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-50 blur-3xl" style={{ background: who.team?.color ?? '#ff7a1f' }} />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-crimson via-ember to-amber" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-flame via-ember to-amber" />
               <div className="relative flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2 font-cond text-xs font-extrabold uppercase tracking-[0.22em] text-ember-hot">
                   <Flame size={16} className="animate-pulse" /> Slam dunk · vote ouvert
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className={`grid h-9 min-w-9 place-items-center rounded-full px-2 font-display text-xl tabular-nums ${left <= 5 ? 'bg-crimson text-white' : 'bg-white/10'}`}>{Math.ceil(left)}</span>
+                  <span className={`grid h-9 min-w-9 place-items-center rounded-full px-2 font-display text-xl tabular-nums ${left <= 5 ? 'bg-flame text-white' : 'bg-white/10'}`}>{Math.ceil(left)}</span>
                   <button onClick={() => setFolded(p.id)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10" aria-label="Plus tard">
                     <X size={16} />
                   </button>
@@ -87,7 +87,7 @@ export function DunkAlert() {
                   <>
                     <div className="mb-2 font-display text-2xl leading-none">Tu es le 5e juge : ta note ?</div>
                     <VotePad onVote={(n) => void voteHere(n)} sending={v.sending} compact />
-                    {v.err && <p className="mt-2 text-sm text-crimson-hot">{v.err}</p>}
+                    {v.err && <p className="mt-2 text-sm text-flame-hot">{v.err}</p>}
                   </>
                 ) : (
                   <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-3 rounded-2xl bg-win/12 p-4 ring-1 ring-win/40">
@@ -111,13 +111,13 @@ export function DunkAlert() {
         {pill && p && (
           <motion.div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-[60] flex justify-center px-3 md:bottom-6" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}>
             {open && v.mine === null ? (
-              <button onClick={() => setFolded(null)} className="flex items-center gap-3 rounded-full bg-gradient-to-r from-crimson to-ember py-2 pl-3 pr-2 shadow-[0_12px_40px_-8px_rgba(255,90,40,0.8)] ring-1 ring-ember-hot">
+              <button onClick={() => setFolded(null)} className="flex items-center gap-3 rounded-full bg-gradient-to-r from-flame to-ember py-2 pl-3 pr-2 shadow-[0_12px_40px_-8px_rgba(255,90,40,0.8)] ring-1 ring-ember-hot">
                 <Flame size={20} className="animate-pulse" />
                 <span className="font-cond text-sm font-extrabold uppercase tracking-wider">Slam dunk · vote ouvert {Math.ceil(left)} s</span>
                 <span className="rounded-full bg-ink px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-wider text-amber">Noter</span>
               </button>
             ) : (
-              <Link to="/slam-dunk" className="flex items-center gap-3 rounded-full bg-gradient-to-r from-crimson to-ember py-2 pl-3 pr-2 shadow-[0_12px_40px_-8px_rgba(255,90,40,0.8)] ring-1 ring-ember-hot">
+              <Link to="/slam-dunk" className="flex items-center gap-3 rounded-full bg-gradient-to-r from-flame to-ember py-2 pl-3 pr-2 shadow-[0_12px_40px_-8px_rgba(255,90,40,0.8)] ring-1 ring-ember-hot">
                 <Flame size={20} className={open ? 'animate-pulse' : ''} />
                 <span className="font-cond text-sm font-extrabold uppercase tracking-wider">Slam dunk · {open ? `vote ouvert ${Math.ceil(left)} s` : `${who?.name ?? roundLabel(p.round)} au dunk`}</span>
                 <span className="rounded-full bg-ink px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-wider text-amber">Suivre</span>
@@ -138,8 +138,8 @@ export function DunkCta() {
   const p = d.running;
   const open = p?.status === 'vote' && secondsLeft(p, d.now()) > 0;
   return (
-    <Link to="/slam-dunk" className={`panel flex items-center gap-3 p-4 ring-1 transition hover:bg-white/[0.06] ${open ? 'ring-crimson' : 'ring-white/10'}`}>
-      <span className={`grid h-11 w-11 place-items-center rounded-full ${open ? 'animate-pulse bg-crimson' : 'bg-white/10'}`}>
+    <Link to="/slam-dunk" className={`panel flex items-center gap-3 p-4 ring-1 transition hover:bg-white/[0.06] ${open ? 'ring-flame' : 'ring-white/10'}`}>
+      <span className={`grid h-11 w-11 place-items-center rounded-full ${open ? 'animate-pulse bg-flame' : 'bg-white/10'}`}>
         <Flame size={20} />
       </span>
       <div>

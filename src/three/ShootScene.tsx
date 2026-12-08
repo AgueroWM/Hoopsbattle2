@@ -150,7 +150,7 @@ function Game({ api, onSwish, onMiss }: { api: React.MutableRefObject<ShootApi |
       <Spot position={[-7.5, 10.5, -5]} target={[0, 0, 3]} intensity={180} color="#ffe2b8" />
       <Spot position={[7.5, 10.5, -5]} target={[0, 2, 1]} intensity={180} color="#ffd7a0" />
       <Spot position={[0, 9, 9]} target={[0, 1.5, 3]} intensity={60} color="#ffe9cc" angle={0.5} />
-      <pointLight position={[-3, 2, 3]} color="#e0185a" intensity={4} distance={10} />
+      <pointLight position={[-3, 2, 3]} color="#ee4f14" intensity={4} distance={10} />
       <pointLight position={[3, 1.5, 4]} color="#2f6bff" intensity={3} distance={10} />
       {lamps.map((p, i) => (
         <group key={i}>

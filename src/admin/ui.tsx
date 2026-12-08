@@ -53,7 +53,7 @@ export function useToast() {
     <AnimatePresence>
       {msg && (
         <motion.div
-          className={`fixed bottom-6 left-1/2 z-[200] -translate-x-1/2 rounded-full px-5 py-3 font-cond text-sm font-bold uppercase tracking-wider shadow-2xl ${msg.ok ? 'bg-win text-ink' : 'bg-crimson text-white'}`}
+          className={`fixed bottom-6 left-1/2 z-[200] -translate-x-1/2 rounded-full px-5 py-3 font-cond text-sm font-bold uppercase tracking-wider shadow-2xl ${msg.ok ? 'bg-win text-ink' : 'bg-flame text-white'}`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
@@ -66,7 +66,7 @@ export function useToast() {
   return { show, node };
 }
 
-export const PALETTE = ['#e0185a', '#f7a823', '#2f6bff', '#29d391', '#a855f7', '#ff6b35', '#14b8a6', '#facc15', '#ec4899', '#60a5fa', '#ef4444', '#f4f1ea'];
+export const PALETTE = ['#ee4f14', '#f7a823', '#2f6bff', '#29d391', '#a855f7', '#ff6b35', '#14b8a6', '#facc15', '#84cc16', '#60a5fa', '#ef4444', '#f4f1ea'];
 
 export function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
   return (
@@ -84,7 +84,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (c: 
 
 /** Pastille d'état pour la liste de préparation. */
 export function Status({ state }: { state: 'ok' | 'todo' | 'partial' | 'info' }) {
-  const map = { ok: 'bg-win text-ink', todo: 'bg-crimson/20 text-crimson-hot ring-1 ring-crimson/40', partial: 'bg-amber/20 text-amber ring-1 ring-amber/40', info: 'bg-white/10 text-chalk/60' };
+  const map = { ok: 'bg-win text-ink', todo: 'bg-flame/20 text-flame-hot ring-1 ring-flame/40', partial: 'bg-amber/20 text-amber ring-1 ring-amber/40', info: 'bg-white/10 text-chalk/60' };
   const label = { ok: 'Prêt', todo: 'À faire', partial: 'En cours', info: 'Info' };
   return <span className={`rounded-full px-2.5 py-0.5 font-cond text-[11px] font-extrabold uppercase tracking-wider ${map[state]}`}>{label[state]}</span>;
 }

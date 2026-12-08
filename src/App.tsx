@@ -10,6 +10,8 @@ import OptionsPreview from "./components/OptionsPreview";
 import { DunkAlert } from "./components/DunkAlert";
 import Home from "./pages/Home";
 import { on } from "./config/features";
+import { ADMIN_PATH, CONSOLE_PATH } from "./config/acces";
+import { SeoTags } from "./lib/seo";
 
 const SlamDunk = lazy(() => import("./pages/SlamDunk"));
 const DunkDemo = lazy(() => import("./pages/DunkDemo"));
@@ -68,6 +70,7 @@ function Shell() {
     );
   return (
     <>
+      <SeoTags />
       <TopNav />
       <main className="relative min-h-dvh">
         {!t ? (
@@ -88,7 +91,7 @@ function Shell() {
                 <Route path="/joueur/:id" element={<PlayerPage />} />
                 <Route path="/equipes" element={<Teams />} />
                 <Route path="/equipe/:id" element={<TeamPage />} />
-                <Route path="/edition-1" element={<Hommage editionId={1} />} />
+                <Route path="/edition-2" element={<Hommage editionId={1} />} />
                 <Route path="/ecran" element={rehearsal || query.has('apercu') ? <Admin><Ecran /></Admin> : <Ecran />} />
                 <Route path="/overlay" element={rehearsal ? <Admin><Overlay /></Admin> : <Overlay />} />
                 <Route path="/labo" element={<Admin><Labo /></Admin>} />
@@ -98,9 +101,10 @@ function Shell() {
                 <Route path="/slam-dunk/demo" element={<DunkDemo />} />
                 <Route path="/tribunes" element={<Admin><Tribunes /></Admin>} />
                 <Route path="/design" element={<Admin><Design /></Admin>} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/admin/:section" element={<Admin />} />
-                <Route path="/staff/*" element={<Staff />} />
+                {/* l'organisation : une adresse envoyée seulement aux statisticiens (config/acces.ts) */}
+                <Route path={ADMIN_PATH} element={<Admin />} />
+                <Route path={`${CONSOLE_PATH}/*`} element={<Staff />} />
+                <Route path={`${ADMIN_PATH}/:section`} element={<Admin />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

@@ -35,7 +35,7 @@ export default function Stream({ source, live, demo = false, poster, archiveTeas
     <div>
       <div className={`relative w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10 ${archiveTeaser && playing === 'archive' ? 'h-[min(70svh,36rem)]' : 'aspect-video'} ${playable || compact ? '' : 'min-h-60'}`}>
         {archiveTeaser && playing === 'archive' && !teaserFailed ? (
-          <video src="/archive/teaser-edition-1.mp4" controls autoPlay playsInline aria-label="Teaser du tournoi, Édition I" className="h-full w-full object-contain" onError={() => { setTeaserFailed(true); setPlaying(null); }} />
+          <video src="/archive/teaser-edition-1.mp4" controls autoPlay playsInline aria-label="Teaser du tournoi, Édition II" className="h-full w-full object-contain" onError={() => { setTeaserFailed(true); setPlaying(null); }} />
         ) : playing === key && url ? (
           <iframe src={url} title="Diffusion du match" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="absolute inset-0 h-full w-full" />
         ) : (
@@ -49,7 +49,7 @@ export default function Stream({ source, live, demo = false, poster, archiveTeas
             </span>
             {playable ? (
               <button type="button" onClick={() => setPlaying(key)} className="absolute inset-0 text-left focus-visible:outline-offset-[-4px]">
-                <span className="absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-br from-crimson to-ember shadow-[0_0_60px_rgba(255,90,40,0.65)] transition group-hover:scale-110">
+                <span className="absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-br from-flame to-ember shadow-[0_0_60px_rgba(255,90,40,0.65)] transition group-hover:scale-110">
                   <Play size={30} fill="white" className="ml-1" />
                 </span>
                 <span className="absolute bottom-4 left-4 right-4 font-cond text-sm font-bold uppercase tracking-widest">{demo ? 'Lancer le flux de test' : live ? 'Regarder en direct' : 'Revoir le match'}</span>
@@ -62,7 +62,7 @@ export default function Stream({ source, live, demo = false, poster, archiveTeas
                     {live ? 'La diffusion YouTube s’affiche ici dès que la table de marque colle son lien.' : 'Tous les matchs passent en direct sur YouTube, avec le score officiel.'}
                   </p>
                 )}
-                {archiveTeaser && !teaserFailed && <button className="btn btn-ghost !py-2 text-sm" onClick={() => setPlaying('archive')}><Play size={14} /> Voir le teaser de l’Édition I</button>}
+                {archiveTeaser && !teaserFailed && <button className="btn btn-ghost !py-2 text-sm" onClick={() => setPlaying('archive')}><Play size={14} /> Voir le teaser de l’Édition II</button>}
                 {teaserFailed && <p role="status">Le teaser est momentanément indisponible.</p>}
                 {EVENT.youtube.url && (
                   <a href={EVENT.youtube.url} target="_blank" rel="noreferrer" className="btn !bg-[#ff0033] !px-4 !py-2 text-sm text-white">

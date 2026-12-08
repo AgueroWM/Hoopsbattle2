@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-// La base de l'Édition II. Ces deux valeurs sont PUBLIQUES (elles finissent de toute façon dans le site) :
+// La base de l'Édition III. Ces deux valeurs sont PUBLIQUES (elles finissent de toute façon dans le site) :
 // les écrire ici évite un site en mode démo si l'hébergeur n'a pas les variables d'environnement.
 // Les droits restent ceux du public ; le staff doit se connecter. Ne jamais mettre ici une clé secrète.
 const BASE_URL = 'https://lsphxcjnrfthklwxfdkp.supabase.co';

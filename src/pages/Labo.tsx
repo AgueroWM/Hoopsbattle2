@@ -5,6 +5,7 @@ import { useTournament } from '../data/store';
 import { EVENT } from '../config/event';
 import { finalOf } from '../lib/stats';
 import { Reveal } from '../components/ui';
+import { ADMIN_PATH, CONSOLE_PATH } from '../config/acces';
 
 /* ------------------------------------------------------------------
    /labo — le hub des idées. Le site suit le fan pendant tout le tournoi :
@@ -18,7 +19,7 @@ type State = 'pret' | 'demo' | 'proto' | 'choix' | 'base';
 const STATE: Record<State, { label: string; cls: string; help: string }> = {
   pret: { label: 'Prêt', cls: 'bg-win text-ink', help: 'Marche déjà avec les vraies données.' },
   demo: { label: 'Prêt en démo', cls: 'bg-amber/20 text-amber ring-1 ring-amber/40', help: 'Tout fonctionne, mais les changements restent sur cet appareil tant que la base n’est pas branchée.' },
-  proto: { label: 'Prototype', cls: 'bg-crimson/20 text-crimson-hot ring-1 ring-crimson/40', help: 'L’interface est là ; une partie des chiffres est simulée (et marquée comme telle).' },
+  proto: { label: 'Prototype', cls: 'bg-flame/20 text-flame-hot ring-1 ring-flame/40', help: 'L’interface est là ; une partie des chiffres est simulée (et marquée comme telle).' },
   choix: { label: 'À choisir', cls: 'bg-navy-bright/20 text-[#8fb0ff] ring-1 ring-navy-bright/40', help: 'Plusieurs versions à comparer : c’est à toi de trancher.' },
   base: { label: 'Attend la base', cls: 'bg-white/10 text-chalk/75 ring-1 ring-white/20', help: 'Construit, mais ne s’ouvre qu’une fois la base branchée.' },
 };
@@ -52,17 +53,17 @@ export default function Labo() {
           links: [{ to: '/?intro', label: 'Revoir le film' }, { to: '/labo/intro', label: 'Comparer les deux' }],
           todo: [
             'Réutiliser « Tire pour entrer » ailleurs : par exemple le tir du public à la mi-temps (le score s’affiche sur l’écran géant), ou un tir à réussir pour débloquer sa carte de supporter.',
-            'Avec les visuels des organisateurs : glisser les affiches de l’Édition II dans le film.',
+            'Avec les visuels des organisateurs : glisser les affiches de l’Édition III dans le film.',
           ],
           isNew: true,
         },
         {
           icon: Sparkles,
           title: 'La Révélation des équipes',
-          pitch: 'Chaque équipe de l’Édition II est annoncée comme une signature : son logo claque sur l’écran géant et en story, la page Équipes se remplit.',
+          pitch: 'Chaque équipe de l’Édition III est annoncée comme une signature : son logo claque sur l’écran géant et en story, la page Équipes se remplit.',
           state: 'demo',
           links: [
-            { to: '/admin/equipes', label: 'Annoncer une équipe' },
+            { to: `${ADMIN_PATH}/equipes`, label: 'Annoncer une équipe' },
             { to: '/equipes', label: 'Page Équipes' },
           ],
           todo: ['Lancer les fichiers de supabase/nouveau-projet pour que les annonces soient vues par tout le monde.'],
@@ -91,7 +92,7 @@ export default function Labo() {
           pitch: 'Depuis un téléphone, l’organisation prend la main sur l’écran : message (MI-TEMPS, TEMPS MORT…), équipe à l’honneur, faites du bruit, partenaires, pause, bandeau défilant.',
           state: 'demo',
           links: [
-            { to: '/admin/regie', label: 'Ouvrir la régie' },
+            { to: `${ADMIN_PATH}/regie`, label: 'Ouvrir la régie' },
             { to: '/ecran', label: 'Écran géant' },
           ],
           todo: ['En démo, la régie pilote l’écran ouvert dans le même navigateur. Une fois la base prête (01_schema.sql), elle pilote l’écran géant depuis n’importe quel appareil.'],
@@ -102,7 +103,7 @@ export default function Labo() {
           title: 'La table de marque',
           pitch: 'La console du match : chaque panier, rebond, passe ou faute saisi au bord du terrain met à jour le score et les stats, repris en direct par le live, l’écran géant et l’incrustation YouTube. Si le réseau coupe, rien n’est perdu.',
           state: 'base',
-          links: [{ to: '/staff', label: 'Espace staff' }],
+          links: [{ to: CONSOLE_PATH, label: 'Espace staff' }],
           todo: ['Brancher le site sur Supabase et créer les comptes « table de marque » (README Supabase, étapes 3 et 4).'],
         },
       ],
@@ -119,17 +120,17 @@ export default function Labo() {
           pitch: 'Chaque match terminé devient une story de 8 écrans, écrite à partir des vraies stats : score, duel des meilleurs marqueurs, homme du match, le chiffre fou, le parcours, les champions.',
           state: 'pret',
           links: f ? [{ to: `/match/${f.id}/film`, label: 'Le film de la finale' }] : [{ to: '/matchs', label: 'Choisir un match' }],
-          todo: ['La « série » (le run) apparaît pour les matchs de l’Édition II dont la table de marque saisit les actions.', 'À construire si tu le veux : l’export en vidéo pour poster le film en story.'],
+          todo: ['La « série » (le run) apparaît pour les matchs de l’Édition III dont la table de marque saisit les actions.', 'À construire si tu le veux : l’export en vidéo pour poster le film en story.'],
           isNew: true,
         },
         {
           icon: LayoutGrid,
           title: 'Cartes joueurs et hommage',
-          pitch: 'Une carte holographique par joueur, calculée sur ses stats, et la page mémoire de l’Édition I.',
+          pitch: 'Une carte holographique par joueur, calculée sur ses stats, et la page mémoire de l’Édition II.',
           state: 'pret',
           links: [
             { to: '/joueurs', label: 'Les joueurs' },
-            { to: '/edition-1', label: 'Hommage Édition I' },
+            { to: '/edition-2', label: 'Hommage Édition II' },
           ],
           todo: [],
         },
@@ -146,7 +147,7 @@ export default function Labo() {
           title: 'L’espace organisation',
           pitch: 'Un tableau de bord qui dit ce qui est prêt pour le jour J, puis : dates et lieu, équipes, joueurs, calendrier, régie, comptes du staff.',
           state: 'demo',
-          links: [{ to: '/admin', label: 'Ouvrir l’espace organisation' }],
+          links: [{ to: ADMIN_PATH, label: 'Ouvrir l’espace organisation' }],
           todo: ['Le site est déjà branché sur le nouveau projet Supabase « Hoop’s game 2 ».', 'Dans Supabase → SQL Editor : lancer 01_schema.sql, 02_archive_edition1.sql, puis 03_premier_compte_direction.sql (dossier supabase/nouveau-projet).', 'Ensuite, donner les accès depuis « Accès » : Statisticien, Table de marque, Modération.'],
           isNew: true,
         },
@@ -180,14 +181,14 @@ export default function Labo() {
           Le <span className="text-amber">Labo</span>
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-chalk/70">
-          Les idées pour l’Édition II, à tester avant qu’elles arrivent sur le site. Le fil rouge : suivre le fan <b className="text-chalk">avant</b>, <b className="text-chalk">pendant</b> et <b className="text-chalk">après</b> le tournoi. Chaque idée dit où elle en est et ce qu’il reste à brancher.
+          Les idées pour l’Édition III, à tester avant qu’elles arrivent sur le site. Le fil rouge : suivre le fan <b className="text-chalk">avant</b>, <b className="text-chalk">pendant</b> et <b className="text-chalk">après</b> le tournoi. Chaque idée dit où elle en est et ce qu’il reste à brancher.
         </p>
       </header>
 
       {/* l'axe */}
       <div className="mx-auto mt-12 max-w-7xl px-4 md:px-8">
         <div className="relative grid grid-cols-4 gap-2">
-          <motion.div className="absolute left-[12.5%] right-[12.5%] top-[1.05rem] h-[3px] origin-left rounded-full bg-gradient-to-r from-crimson via-amber to-win" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }} />
+          <motion.div className="absolute left-[12.5%] right-[12.5%] top-[1.05rem] h-[3px] origin-left rounded-full bg-gradient-to-r from-flame via-amber to-win" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }} />
           {AXES.map((a, i) => (
             <a key={a.id} href={`#${a.id}`} className="group relative flex flex-col items-center text-center">
               <motion.span className="grid h-9 w-9 place-items-center rounded-full bg-ink font-display text-lg ring-[3px] ring-amber transition group-hover:bg-amber group-hover:text-ink" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12, stiffness: 160, delay: 0.3 + i * 0.15 }}>

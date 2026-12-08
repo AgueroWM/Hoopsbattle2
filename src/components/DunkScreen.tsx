@@ -64,10 +64,10 @@ function Attente() {
         <div className="mt-[0.2em] font-display text-[10em] leading-[0.85]">
           SLAM DUNK
           <br />
-          <span className="text-crimson">CONTEST</span>
+          <span className="text-flame">CONTEST</span>
         </div>
         <div className="mt-[0.8em] font-cond text-[2.6em] font-extrabold uppercase tracking-wide">
-          4 juges + <span className="text-crimson-hot">le public, 5e juge</span>
+          4 juges + <span className="text-flame-hot">le public, 5e juge</span>
         </div>
       </div>
       <Qr title="Sois le 5e juge" lines={['Scanne le code', 'Note chaque dunk de 5 à 10', 'Un vote par téléphone']} />
@@ -170,7 +170,7 @@ function Champion({ t, c }: { t: Tournament; c: NonNullable<ReturnType<typeof le
   return (
     <div className="absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(247,168,35,0.32),transparent_60%)]" />
-      <Confetti colors={['#f7a823', '#e0185a', '#f4efe6', who.team?.color ?? '#ff3d7a']} />
+      <Confetti colors={['#f7a823', '#ee4f14', '#f4efe6', who.team?.color ?? '#ff6b2c']} />
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-[5em] text-center">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="font-cond text-[2.2em] font-extrabold uppercase tracking-[0.5em] text-amber">
           Slam dunk contest · {roundLabel(c.round)}

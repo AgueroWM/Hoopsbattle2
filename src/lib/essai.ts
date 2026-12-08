@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 
 /* ------------------------------------------------------------------
    MODE ESSAI — pour tout essayer sans compte et sans rien casser.
-   - s'active avec ?essai dans l'adresse (ou le bouton de la page de connexion)
+   - en développement seulement : s'active avec ?essai dans l'adresse
    - ne concerne QUE cet appareil : le site y montre les vraies données de l'édition (lues, jamais écrites),
      et tout ce qu'on fait (espace organisation, console de match, concours de dunk) reste dans ce navigateur
    - rien n'est jamais envoyé à la base ; un bandeau le rappelle en permanence
@@ -10,7 +10,20 @@ import { supabase } from './supabase';
 
 const KEY = 'hb_essai';
 
+/** Site en ligne : le mode essai n'existe plus (seulement en développement, pour tester la console sans base).
+ *  Un ancien réglage resté sur un téléphone est effacé au chargement. */
+const OUVERT = import.meta.env.DEV;
+if (!OUVERT && typeof localStorage !== 'undefined') {
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem('hb_essai_role');
+  } catch {
+    /* rien */
+  }
+}
+
 export function essai(): boolean {
+  if (!OUVERT) return false;
   try {
     return localStorage.getItem(KEY) === '1';
   } catch {
@@ -42,7 +55,7 @@ export function leaveEssai() {
 export const live = () => !!supabase && !essai();
 
 // ?essai dans l'adresse : on active (avant le premier chargement des données)
-if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('essai')) {
+if (OUVERT && typeof location !== 'undefined' && new URLSearchParams(location.search).has('essai')) {
   try {
     localStorage.setItem(KEY, '1');
   } catch {

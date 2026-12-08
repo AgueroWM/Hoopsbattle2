@@ -96,7 +96,7 @@ export function PhotoSend({ matchId, compact = false }: { matchId: number; compa
                   ) : (
                     <>
                       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="Ton prénom (facultatif)" aria-label="Ton prénom" className="w-full rounded-xl bg-white/[0.06] px-3.5 py-3 text-sm outline-none ring-1 ring-white/10 focus:ring-amber" />
-                      {err && <p className="text-sm text-crimson-hot">{err}</p>}
+                      {err && <p className="text-sm text-flame-hot">{err}</p>}
                       <button onClick={() => void send()} disabled={state === 'sending'} className="btn btn-primary w-full !py-3.5">
                         {state === 'sending' ? 'Envoi…' : 'Envoyer la photo'}
                       </button>

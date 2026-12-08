@@ -54,9 +54,9 @@ export default function RegieAdmin({ t }: { t: Tournament }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_1.15fr]">
         <div className="space-y-5">
           {/* état */}
-          <div className={`flex items-center gap-3 rounded-2xl px-4 py-3 ring-1 ${cur.mode === 'auto' ? 'bg-win/10 ring-win/30' : 'bg-crimson/15 ring-crimson/40'}`}>
+          <div className={`flex items-center gap-3 rounded-2xl px-4 py-3 ring-1 ${cur.mode === 'auto' ? 'bg-win/10 ring-win/30' : 'bg-flame/15 ring-flame/40'}`}>
             <span className={`relative flex h-3 w-3 ${cur.mode === 'auto' ? '' : 'animate-pulse'}`}>
-              <span className={`h-3 w-3 rounded-full ${cur.mode === 'auto' ? 'bg-win' : 'bg-crimson'}`} />
+              <span className={`h-3 w-3 rounded-full ${cur.mode === 'auto' ? 'bg-win' : 'bg-flame'}`} />
             </span>
             <div className="flex-1 font-cond text-sm font-bold uppercase tracking-wider">
               À l’écran : {REGIE_MODES.find((m) => m.id === cur.mode)?.label}
@@ -124,11 +124,11 @@ export default function RegieAdmin({ t }: { t: Tournament }) {
                     );
                   })}
                 </div>
-                <Field label="Petit texte au-dessus" hint="Par défaut : « Nouvelle équipe · Édition II »">
+                <Field label="Petit texte au-dessus" hint="Par défaut : « Nouvelle équipe · Édition III »">
                   <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Entrée sur le terrain" className={inputCls} />
                 </Field>
                 <Field label="Sous-titre (facultatif)">
-                  <input value={sub} onChange={(e) => setSub(e.target.value)} placeholder="Finalistes de l’Édition I" className={inputCls} />
+                  <input value={sub} onChange={(e) => setSub(e.target.value)} placeholder="Finalistes de l’Édition II" className={inputCls} />
                 </Field>
               </>
             )}
@@ -186,7 +186,7 @@ function ScreenPreview() {
     <Card className="overflow-hidden !p-0">
       <div className="flex items-center justify-between border-b border-white/5 px-5 py-3">
         <span className="flex items-center gap-2 font-cond text-xs font-bold uppercase tracking-[0.2em] text-chalk/45">
-          <Radio size={13} className="text-crimson" /> Écran géant · aperçu en direct
+          <Radio size={13} className="text-flame" /> Écran géant · aperçu en direct
         </span>
         <a href="/ecran" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-cond text-xs font-bold uppercase tracking-wider text-amber">
           Ouvrir <ExternalLink size={12} />

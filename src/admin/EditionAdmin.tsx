@@ -77,10 +77,10 @@ export default function EditionAdmin({ t }: { t: Tournament }) {
         <div className="space-y-5">
           <Card className="overflow-hidden !p-0">
             <div className="border-b border-white/5 px-5 py-3 font-cond text-xs font-bold uppercase tracking-[0.2em] text-chalk/45">Aperçu · accueil du site</div>
-            <div className="relative bg-[radial-gradient(ellipse_at_0%_0%,rgba(224,24,90,0.25),transparent_60%)] p-5">
+            <div className="relative bg-[radial-gradient(ellipse_at_0%_0%,rgba(238,79,20,0.25),transparent_60%)] p-5">
               <div className="eyebrow">{EVENT.city} · {preview.label}</div>
               <div className="mt-1 font-display text-5xl leading-[0.85]">
-                HOOPS <span className="text-crimson">BATTLE</span>
+                HOOPS <span className="text-flame">BATTLE</span>
               </div>
               <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
                 <CalendarDays size={18} className="text-amber" />
@@ -106,7 +106,7 @@ export default function EditionAdmin({ t }: { t: Tournament }) {
               )}
               {preview.venue && (
                 <div className="mt-3 flex items-center gap-2 text-sm text-chalk/70">
-                  <MapPin size={15} className="text-crimson" /> {preview.venue}
+                  <MapPin size={15} className="text-flame" /> {preview.venue}
                 </div>
               )}
             </div>

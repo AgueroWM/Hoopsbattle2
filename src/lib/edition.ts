@@ -1,4 +1,5 @@
 import { EVENT } from '../config/event';
+import { on } from '../config/features';
 import type { Tournament } from '../data/types';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -33,7 +34,8 @@ export function edition(t: Tournament | null, id: number): Edition {
   const kickoff = db?.kickoff || cfg.kickoff || (firstMatch && +new Date(firstMatch.start) > Date.now() ? firstMatch.start : null);
   return {
     id,
-    label: db?.name || cfg.label,
+    // le nom vient de la config du site (la base garde ses anciens noms « Édition I / II »)
+    label: cfg.label || db?.name || `Édition ${id}`,
     roman: cfg.roman,
     year: cfg.year,
     dates: fromDb || cfg.dates,
@@ -42,6 +44,14 @@ export function edition(t: Tournament | null, id: number): Edition {
     venue: db?.venue || null,
   };
 }
+
+/** Le tournoi a commencé : un match de l'édition en cours est en direct ou terminé. */
+export function tournamentStarted(t: Tournament) {
+  return t.matches.some((m) => m.editionId === EVENT.currentEdition && m.status !== 'scheduled');
+}
+
+/** Le direct YouTube de test (option directTest) : seulement avant le tout premier coup d'envoi, jamais pendant un vrai match. */
+export const testStreamOn = (t: Tournament) => on('directTest') && !tournamentStarted(t);
 
 /** Les rencontres sont déjà triées par date par la source de données. */
 export function currentLive(t: Tournament) {

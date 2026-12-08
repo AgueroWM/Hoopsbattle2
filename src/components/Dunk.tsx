@@ -74,7 +74,7 @@ export function VotePad({ onVote, sending, compact = false }: { onVote: (n: numb
               sending === n
                 ? 'bg-amber text-ink ring-amber'
                 : n === 10
-                  ? 'bg-gradient-to-br from-crimson/45 to-ember/40 text-chalk ring-ember/70 hover:from-crimson/60 hover:to-ember/55'
+                  ? 'bg-gradient-to-br from-flame/45 to-ember/40 text-chalk ring-ember/70 hover:from-flame/60 hover:to-ember/55'
                   : n >= 8
                     ? 'bg-ember/[0.12] text-chalk ring-ember/30 hover:bg-ember/25'
                     : 'bg-white/[0.06] text-chalk ring-white/15 hover:bg-white/[0.12]'
@@ -92,7 +92,7 @@ export function VotePad({ onVote, sending, compact = false }: { onVote: (n: numb
 }
 
 /** Une gerbe d'étincelles (gros total, ou un 10) : quelques éléments animés, rien de lourd. */
-export function Burst({ delay = 0, colors = ['#f7a823', '#ff7a1f', '#ff3d7a', '#f4efe6'] }: { delay?: number; colors?: string[] }) {
+export function Burst({ delay = 0, colors = ['#f7a823', '#ff7a1f', '#ff6b2c', '#f4efe6'] }: { delay?: number; colors?: string[] }) {
   const bits = useMemo(
     () =>
       Array.from({ length: 22 }, (_, i) => {
@@ -151,7 +151,7 @@ export function useCountUp(target: number | null, delayMs: number, instant: bool
 
 /** Une carte de note : face cachée (« ? ») puis retournée. */
 function NoteCard({ label, value, hidden, delay, instant, accent = false, sub }: { label: string; value: string; hidden: boolean; delay: number; instant: boolean; accent?: boolean; sub?: string }) {
-  const front = accent ? 'bg-gradient-to-b from-crimson to-[#8f0f3a] ring-crimson-hot/60 text-chalk' : 'bg-gradient-to-b from-[#1b2547] to-night ring-white/15 text-chalk';
+  const front = accent ? 'bg-gradient-to-b from-flame to-[#8f0f3a] ring-flame-hot/60 text-chalk' : 'bg-gradient-to-b from-[#1b2547] to-night ring-white/15 text-chalk';
   return (
     <div className="flex flex-col items-center gap-[0.5em]">
       <div style={{ perspective: '40em' }}>
@@ -170,7 +170,7 @@ function NoteCard({ label, value, hidden, delay, instant, accent = false, sub }:
           </div>
         </motion.div>
       </div>
-      <div className={`font-cond text-[0.95em] font-extrabold uppercase tracking-[0.18em] ${accent ? 'text-crimson-hot' : 'text-chalk/60'}`}>{label}</div>
+      <div className={`font-cond text-[0.95em] font-extrabold uppercase tracking-[0.18em] ${accent ? 'text-flame-hot' : 'text-chalk/60'}`}>{label}</div>
       {sub && <div className="-mt-[0.35em] font-cond text-[0.75em] font-bold uppercase tracking-wider text-chalk/40">{sub}</div>}
     </div>
   );
@@ -219,10 +219,10 @@ export function CountdownRing({ left, total }: { left: number; total: number }) 
     <div className="relative h-[10em] w-[10em]">
       <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke={urgent ? '#ff3d7a' : '#f7a823'} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - k)} style={{ transition: 'stroke-dashoffset 0.25s linear, stroke 0.3s' }} />
+        <circle cx="50" cy="50" r={r} fill="none" stroke={urgent ? '#ff6b2c' : '#f7a823'} strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - k)} style={{ transition: 'stroke-dashoffset 0.25s linear, stroke 0.3s' }} />
       </svg>
       <div className="absolute inset-0 grid place-items-center">
-        <motion.span key={Math.ceil(left)} initial={{ scale: urgent ? 1.25 : 1.06, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.3 }} className={`font-display text-[4.6em] leading-none tabular-nums ${urgent ? 'text-crimson-hot' : 'text-chalk'}`}>
+        <motion.span key={Math.ceil(left)} initial={{ scale: urgent ? 1.25 : 1.06, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.3 }} className={`font-display text-[4.6em] leading-none tabular-nums ${urgent ? 'text-flame-hot' : 'text-chalk'}`}>
           {Math.ceil(left)}
         </motion.span>
       </div>
@@ -231,7 +231,7 @@ export function CountdownRing({ left, total }: { left: number; total: number }) 
 }
 
 /** Sans équipe (dunkeur invité, démo) : une couleur stable tirée du nom, pour distinguer les dunkeurs. */
-const FACE_COLORS = ['#e0185a', '#2357d8', '#0f8a7e', '#7c3aed', '#d4570f', '#0b84b8'];
+const FACE_COLORS = ['#ee4f14', '#2357d8', '#0f8a7e', '#7c3aed', '#d4570f', '#0b84b8'];
 const faceColor = (name: string) => FACE_COLORS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % FACE_COLORS.length];
 const initials = (name: string) =>
   name

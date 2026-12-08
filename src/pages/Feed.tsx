@@ -24,7 +24,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'tout', label: 'Tout' },
   { id: 'photos', label: 'Photos' },
   { id: 'videos', label: 'Vidéos' },
-  { id: 'archive', label: 'Édition I' },
+  { id: 'archive', label: 'Édition II' },
 ];
 
 export default function Feed() {
@@ -138,7 +138,7 @@ function FeedPage() {
                 f.showFresh();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="pointer-events-auto flex items-center gap-2 rounded-full bg-gradient-to-r from-crimson to-ember px-4 py-2 font-cond text-sm font-extrabold uppercase tracking-wider shadow-[0_12px_40px_-10px_rgba(255,90,50,0.9)]"
+              className="pointer-events-auto flex items-center gap-2 rounded-full bg-gradient-to-r from-flame to-ember px-4 py-2 font-cond text-sm font-extrabold uppercase tracking-wider shadow-[0_12px_40px_-10px_rgba(255,90,50,0.9)]"
             >
               <ArrowUp size={16} /> {f.fresh.length} nouvelle{f.fresh.length > 1 ? 's' : ''} publication{f.fresh.length > 1 ? 's' : ''}
             </button>
@@ -179,7 +179,7 @@ function FeedPage() {
                   <div className="eyebrow">Archive</div>
                   <h2 className="font-display text-4xl md:text-5xl">Revivre l’{EVENT.editions[EVENT.currentEdition - 1]?.label}</h2>
                 </div>
-                <Link to="/edition-1" className="hidden items-center gap-1 font-cond text-sm font-bold uppercase tracking-wider text-amber md:flex">
+                <Link to="/edition-2" className="hidden items-center gap-1 font-cond text-sm font-bold uppercase tracking-wider text-amber md:flex">
                   L’hommage <ArrowRight size={14} />
                 </Link>
               </div>
@@ -261,7 +261,7 @@ export function PostCard({ p, eager = false }: { p: Post; eager?: boolean }) {
           <div className="flex items-center gap-1.5 font-cond text-sm font-extrabold uppercase tracking-wider">
             <span className="truncate">{p.official && !archive ? p.author ?? 'HOOPS BATTLE' : p.author ?? 'Les tribunes'}</span>
             {p.official && !archive && <BadgeCheck size={14} className="shrink-0 text-ember" />}
-            {archive && <span className="shrink-0 rounded-full bg-amber/15 px-2 py-0.5 text-[10px] text-amber">Édition I</span>}
+            {archive && <span className="shrink-0 rounded-full bg-amber/15 px-2 py-0.5 text-[10px] text-amber">Édition II</span>}
           </div>
           {p.caption && <p className="mt-1 text-sm leading-snug text-chalk/85">{p.caption}</p>}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-chalk/45">
@@ -400,7 +400,7 @@ function VideoMedia({ p }: { p: Post }) {
         <button onClick={() => (setStarted(true), setMuted(false))} className="absolute inset-0 block w-full text-left" aria-label="Lire la vidéo">
           <Layers p={p} className="group-hover:scale-[1.03]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-          <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-br from-crimson to-ember shadow-[0_0_50px_rgba(255,90,40,0.6)] transition group-hover:scale-110">
+          <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-br from-flame to-ember shadow-[0_0_50px_rgba(255,90,40,0.6)] transition group-hover:scale-110">
             <Play size={26} fill="white" className="ml-1" />
           </span>
           <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 font-cond text-[11px] font-bold uppercase tracking-wider text-chalk/85">

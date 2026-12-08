@@ -73,7 +73,7 @@ export default function Teams() {
               <div className="eyebrow mb-2">Archives · {prev.label}</div>
               <h2 className="font-display text-5xl md:text-6xl">Ils ont écrit la première page</h2>
             </div>
-            <Link to="/edition-1" className="font-cond text-sm font-bold uppercase tracking-widest text-amber">
+            <Link to="/edition-2" className="font-cond text-sm font-bold uppercase tracking-widest text-amber">
               Hommage {prev.label} →
             </Link>
           </div>

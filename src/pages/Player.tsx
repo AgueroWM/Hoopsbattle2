@@ -16,7 +16,7 @@ import { on } from '../config/features';
 
 const TONE: Record<Badge['tone'], string> = {
   gold: 'from-[#ffcf4d]/25 ring-[#ffcf4d]/50 text-[#ffcf4d]',
-  crimson: 'from-crimson/25 ring-crimson/50 text-crimson-hot',
+  flame: 'from-flame/25 ring-flame/50 text-flame-hot',
   amber: 'from-amber/20 ring-amber/40 text-amber',
   blue: 'from-navy-bright/25 ring-navy-bright/40 text-[#8fb0ff]',
   green: 'from-win/20 ring-win/40 text-win',
@@ -197,7 +197,7 @@ export default function PlayerPage() {
                   <Reveal key={m.id} delay={i * 0.04}>
                     <div className={`panel flex flex-wrap items-center gap-4 p-4 md:flex-nowrap ${highlightMatch === m.id ? 'ring-2 ring-amber' : ''}`}>
                       <Link to={`/match/${m.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                        <span title={result} aria-label={result} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg ${result === 'Victoire' ? 'bg-win/20 text-win' : result === 'Défaite' ? 'bg-crimson/20 text-crimson-hot' : 'bg-white/10 text-chalk'}`}>{result === 'En cours' ? '•' : result[0]}</span>
+                        <span title={result} aria-label={result} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg ${result === 'Victoire' ? 'bg-win/20 text-win' : result === 'Défaite' ? 'bg-flame/20 text-flame-hot' : 'bg-white/10 text-chalk'}`}>{result === 'En cours' ? '•' : result[0]}</span>
                         <TeamLogo team={opp} size={36} />
                         <div className="min-w-0">
                           <div className="truncate font-cond text-lg font-extrabold uppercase">vs {opp?.name}</div>

@@ -58,18 +58,18 @@ function DunkPhoneView({ engine, demo, show }: { engine: DunkEngine; demo: boole
 
   return (
     <div className="relative mx-auto max-w-xl px-4 pb-28 pt-24 md:pt-32">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(224,24,90,0.28),transparent_65%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(238,79,20,0.28),transparent_65%)]" />
       {compact ? (
         <h1 className="font-display text-3xl leading-none">
-          SLAM DUNK <span className="text-crimson">CONTEST</span>
+          SLAM DUNK <span className="text-flame">CONTEST</span>
         </h1>
       ) : (
         <>
-          <div className="eyebrow">Hoops Battle · Édition II</div>
+          <div className="eyebrow">Hoops Battle · Édition III</div>
           <h1 className="mt-1 font-display text-[3.4rem] leading-[0.88] md:text-7xl">
             SLAM DUNK
             <br />
-            <span className="text-crimson">CONTEST</span>
+            <span className="text-flame">CONTEST</span>
           </h1>
           <p className="mt-3 font-cond text-lg font-bold uppercase tracking-wider text-chalk/75">4 juges + le public. Ta note compte comme celle d’un juge.</p>
         </>
@@ -169,7 +169,7 @@ function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
 
   return (
     <section ref={box} className="panel relative scroll-mt-20 overflow-hidden p-5 text-[15px] sm:p-7" aria-live="polite">
-      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-40 blur-3xl" style={{ background: who.team?.color ?? '#e0185a' }} />
+      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-40 blur-3xl" style={{ background: who.team?.color ?? '#ee4f14' }} />
       <div className="relative flex items-center justify-between">
         <span className="rounded-full bg-white/8 px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-[0.2em] text-amber ring-1 ring-white/10">{roundLabel(p.round)}</span>
         <PhaseTag p={p} voteOpen={voteOpen} />
@@ -210,7 +210,7 @@ function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
               <div className="mt-4">
                 <VotePad onVote={(n) => void vote(n)} sending={sending} />
               </div>
-              {err && <p className="mt-3 text-sm text-crimson-hot">{err}</p>}
+              {err && <p className="mt-3 text-sm text-flame-hot">{err}</p>}
             </div>
           )}
 
@@ -243,7 +243,7 @@ function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
               <RevealBoard p={p} instant={instant} />
               {mine !== null && mine > 0 && (
                 <p className="mt-4 text-center font-cond text-sm font-bold uppercase tracking-wider text-chalk/60">
-                  Ta note : <span className="text-chalk">{mine}</span> · moyenne du public : <span className="text-crimson-hot">{fmtNote(p.publicNote)}</span>
+                  Ta note : <span className="text-chalk">{mine}</span> · moyenne du public : <span className="text-flame-hot">{fmtNote(p.publicNote)}</span>
                 </p>
               )}
             </div>
@@ -297,7 +297,7 @@ function PhaseTag({ p, voteOpen }: { p: DunkPassage; voteOpen: boolean }) {
     p.status === 'annonce'
       ? ['Annonce', 'bg-white/10 text-chalk']
       : p.status === 'vote' && voteOpen
-        ? ['Vote ouvert', 'bg-crimson text-chalk animate-pulse']
+        ? ['Vote ouvert', 'bg-flame text-chalk animate-pulse']
         : p.status === 'revele'
           ? ['Résultat', 'bg-amber text-ink']
           : ['Vote clos', 'bg-white/10 text-chalk/70'];
@@ -345,7 +345,7 @@ function HowItWorks({ compact = false }: { compact?: boolean }) {
       <ol className="grid gap-2.5">
         {steps.map(([h, s], i) => (
           <li key={h} className="flex items-start gap-3 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/8">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-crimson font-display text-xl leading-none">{i + 1}</span>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-flame font-display text-xl leading-none">{i + 1}</span>
             <div>
               <div className="font-cond text-base font-extrabold uppercase tracking-wider">{h}</div>
               <div className="text-sm text-chalk/60">{s}</div>

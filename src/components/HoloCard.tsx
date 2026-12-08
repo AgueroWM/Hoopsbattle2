@@ -59,7 +59,7 @@ export default function HoloCard({ player, team, ratings, edition, className = '
 
   return (
     <div className={`[perspective:1100px] ${className}`}>
-      <div ref={ref} className="holo relative aspect-[5/7] w-full touch-none select-none overflow-hidden rounded-[1.6rem] p-[3px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]" style={{ background: `linear-gradient(135deg, ${color}, #f7a823 45%, #e0185a)` }}>
+      <div ref={ref} className="holo relative aspect-[5/7] w-full touch-none select-none overflow-hidden rounded-[1.6rem] p-[3px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]" style={{ background: `linear-gradient(135deg, ${color}, #f7a823 45%, #ee4f14)` }}>
         <div className="@container relative h-full w-full overflow-hidden rounded-[1.45rem] bg-ink">
           {/* fond */}
           <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 70% 20%, ${color}cc, transparent 60%), linear-gradient(180deg, #0a0f1f, #05070f)` }} />

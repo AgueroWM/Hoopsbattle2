@@ -29,7 +29,7 @@ export function FoulPips({ n, align = 'start', className = '' }: { n: number; al
   return (
     <div className={`flex gap-1 ${align === 'end' ? 'justify-end' : ''} ${className}`} aria-label={`${n} fautes d'équipe`}>
       {Array.from({ length: 5 }).map((_, k) => (
-        <span key={k} className={`h-[0.35em] w-[0.9em] rounded-full ${k < n ? (n >= 5 ? 'bg-crimson-hot' : 'bg-amber') : 'bg-white/15'}`} />
+        <span key={k} className={`h-[0.35em] w-[0.9em] rounded-full ${k < n ? (n >= 5 ? 'bg-flame-hot' : 'bg-amber') : 'bg-white/15'}`} />
       ))}
     </div>
   );
@@ -60,7 +60,7 @@ export function ScoreBug({ t, m, className = '' }: { t: Tournament; m: Match; cl
   );
   return (
     <div className={`inline-flex items-stretch overflow-hidden rounded-[0.4em] shadow-[0_0.6em_1.6em_-0.4em_rgba(0,0,0,0.8)] ring-1 ring-white/10 ${className}`}>
-      <div className="grid place-items-center bg-crimson px-[0.5em]">
+      <div className="grid place-items-center bg-flame px-[0.5em]">
         <span className="font-display text-[0.7em] leading-[0.9] tracking-wide">
           HOOPS
           <br />
@@ -71,7 +71,7 @@ export function ScoreBug({ t, m, className = '' }: { t: Tournament; m: Match; cl
       <div className="w-px bg-white/10" />
       {side(b, m.scoreB, m.foulsB, m.scoreB > m.scoreA)}
       <div className="flex items-center gap-[0.35em] bg-amber px-[0.6em] font-cond text-[0.62em] font-extrabold uppercase tracking-[0.12em] text-ink">
-        {m.status === 'live' && <span className="h-[0.55em] w-[0.55em] animate-pulse rounded-full bg-crimson" />}
+        {m.status === 'live' && <span className="h-[0.55em] w-[0.55em] animate-pulse rounded-full bg-flame" />}
         {status}
       </div>
     </div>
@@ -119,7 +119,7 @@ export function BigPlayBanner({ t, p, fixed = true, scale = 1 }: { t: Tournament
       {/* ça claque et ça repart : entrée 0,25 s, sortie 0,2 s */}
       <motion.div
         className="relative w-[140%] -rotate-6 py-6 text-center shadow-[0_30px_80px_-20px_black]"
-        style={{ background: `linear-gradient(90deg, transparent, ${team?.color ?? '#e0185a'} 15%, #e0185a 50%, #f7a823 85%, transparent)`, fontSize: `${scale}rem` }}
+        style={{ background: `linear-gradient(90deg, transparent, ${team?.color ?? '#ee4f14'} 15%, #ee4f14 50%, #f7a823 85%, transparent)`, fontSize: `${scale}rem` }}
         initial={{ x: '-100%' }}
         animate={{ x: '0%', transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] } }}
         exit={{ x: '100%', transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}

@@ -61,7 +61,7 @@ const MESSAGES: Record<string, string> = {
   deja_vote: 'Ton vote est déjà enregistré pour ce dunk.',
   passage_ferme: 'Le vote est clos pour ce dunk.',
   passage_en_cours: 'Un passage est déjà en cours : termine-le ou annule-le d’abord.',
-  invalid_player: 'Ce joueur ne peut pas concourir (fiche de l’Édition I).',
+  invalid_player: 'Ce joueur ne peut pas concourir (fiche de l’Édition II).',
   dunkeur_manquant: 'Choisis un joueur ou écris le nom du dunkeur.',
   notes_juges_invalides: 'Notes des juges : de 5 à 10, demi-points acceptés (ex. 8,5).',
   notes_juges_manquantes: 'Entre d’abord les notes des juges.',

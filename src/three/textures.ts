@@ -148,7 +148,7 @@ export function makeCourtTexture() {
   c.height = H;
   const g = c.getContext('2d')!;
 
-  // béton extérieur (comme le terrain de l'Édition I et l'intro Cinéma)
+  // béton extérieur (comme le terrain de l'Édition II et l'intro Cinéma)
   g.fillStyle = '#26272a';
   g.fillRect(0, 0, W, H);
   let sd = 11;

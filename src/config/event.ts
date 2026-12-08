@@ -8,11 +8,13 @@ export const EVENT = {
   city: 'Pointe-Noire',
   country: 'Congo',
   currentEdition: 2,
+  // 8 déc. : la numérotation suit l'histoire du tournoi. L'archive (id 1, janvier 2026) est l'Édition II,
+  // le tournoi de décembre (id 2) est l'Édition III. Les identifiants de la base ne changent pas.
   editions: {
-    1: { label: 'Édition I', roman: 'I', year: 2026, dates: '10 – 24 janvier 2026' },
+    1: { label: 'Édition II', roman: 'II', year: 2026, dates: '10 – 24 janvier 2026' },
     // Dates officielles : à saisir de préférence dans Supabase (table `editions`, colonnes starts_on / ends_on / kickoff / venue).
     // Tant que rien n'est saisi, le site affiche « Dates bientôt annoncées » et AUCUN compte à rebours.
-    2: { label: 'Édition II', roman: 'II', year: 2026, dates: '12, 13 et 19 décembre 2026', kickoff: '2026-12-12T09:00:00+01:00' },
+    2: { label: 'Édition III', roman: 'III', year: 2026, dates: '12, 13 et 19 décembre 2026', kickoff: '2026-12-12T09:00:00+01:00' },
   } as Record<number, { label: string; roman: string; year: number; dates: string; kickoff?: string }>,
   // d'après l'affiche officielle (reçue le 5 décembre)
   venue: 'Terrain Omega Sport',

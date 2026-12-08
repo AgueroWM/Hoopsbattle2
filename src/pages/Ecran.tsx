@@ -23,7 +23,7 @@ import PhotoScreen from '../components/PhotoScreen';
  * Change d'état tout seul : prochain match → direct → résultat + MVP → attente.
  *   /ecran            automatique
  *   /ecran?match=42   match précis
- *   /ecran?demo=1     rejoue la finale de l'Édition I en boucle
+ *   /ecran?demo=1     rejoue la finale de l'Édition II en boucle
  * Tout est dimensionné en "em" = 1 % de la largeur : lisible sur n'importe quelle taille d'écran.
  */
 export default function Ecran() {
@@ -76,7 +76,7 @@ export default function Ecran() {
       style={{ fontSize: 'min(1vw, 1.78vh)' }}
     >
       {/* fond : couleurs des deux équipes */}
-      <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 0% 50%, ${a?.color ?? '#123c8c'}55, transparent 55%), radial-gradient(ellipse at 100% 50%, ${b?.color ?? '#e0185a'}55, transparent 55%)` }} />
+      <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 0% 50%, ${a?.color ?? '#123c8c'}55, transparent 55%), radial-gradient(ellipse at 100% 50%, ${b?.color ?? '#ee4f14'}55, transparent 55%)` }} />
       <div className="court-lines absolute inset-0 opacity-40" />
       <div className="grain absolute inset-0" />
 
@@ -85,7 +85,7 @@ export default function Ecran() {
         <div className="flex items-center gap-[1em]">
           <img src="/brand/logo-badge.webp" alt="" className="h-[4.2em] w-[4.2em] rounded-full bg-white object-contain ring-[0.2em] ring-amber/60" />
           <div className="font-display text-[2.6em] leading-none tracking-wide">
-            HOOPS <span className="text-crimson">BATTLE</span>
+            HOOPS <span className="text-flame">BATTLE</span>
             <div className="mt-[0.15em] font-cond text-[0.42em] font-bold tracking-[0.35em] text-amber">
               {edition(tt, EVENT.currentEdition).label.toUpperCase()} · {EVENT.city.toUpperCase()}
             </div>
@@ -120,7 +120,7 @@ export default function Ecran() {
       {(m || regie.mode === 'noise') && <ReactionRain matchId={m?.id ?? 0} onViewers={setViewers} onReact={() => setNoise((n) => Math.min(100, n + 4))} sizeClass="text-[4.5em]" />}
 
       {regie.ticker && (
-        <div className="absolute inset-x-0 bottom-0 z-[20] overflow-hidden bg-crimson py-[0.7em]">
+        <div className="absolute inset-x-0 bottom-0 z-[20] overflow-hidden bg-flame py-[0.7em]">
           <div className="flex w-max animate-marquee gap-[4em] whitespace-nowrap font-cond text-[2em] font-extrabold uppercase tracking-[0.15em]">
             {Array.from({ length: 6 }).map((_, i) => (
               <span key={i} className="flex items-center gap-[4em]">
@@ -145,7 +145,7 @@ function RegieScreen({ t, s, noise }: { t: Tournament; s: RegieState; noise: num
   const team = s.teamId ? t.teams.get(s.teamId) : null;
   if (s.mode === 'dunk') return <DunkScreen t={t} champion={!!s.champion} />;
   if (s.mode === 'photos') return <PhotoScreen />;
-  if (s.mode === 'team' && team) return <TeamReveal team={team} label={s.title || 'Nouvelle équipe · Édition II'} sub={s.sub} />;
+  if (s.mode === 'team' && team) return <TeamReveal team={team} label={s.title || 'Nouvelle équipe · Édition III'} sub={s.sub} />;
   if (s.mode === 'message')
     return (
       <div className="absolute inset-0 flex flex-col items-center justify-center px-[8em] text-center">
@@ -169,10 +169,10 @@ function RegieScreen({ t, s, noise }: { t: Tournament; s: RegieState; noise: num
           <motion.div className="origin-left font-display text-[14em] leading-[0.82]" animate={{ scale: 1 + noise / 1200 }} transition={{ type: 'spring', damping: 8, stiffness: 300 }}>
             FAITES
             <br />
-            <span className="text-crimson">DU BRUIT</span>
+            <span className="text-flame">DU BRUIT</span>
           </motion.div>
           <div className="mt-[1.2em] h-[3em] w-full overflow-hidden rounded-full bg-white/10 ring-1 ring-white/15">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-amber via-crimson to-crimson-hot" animate={{ width: `${Math.max(3, noise)}%` }} transition={{ type: 'spring', damping: 20, stiffness: 120 }} />
+            <motion.div className="h-full rounded-full bg-gradient-to-r from-amber via-flame to-flame-hot" animate={{ width: `${Math.max(3, noise)}%` }} transition={{ type: 'spring', damping: 20, stiffness: 120 }} />
           </div>
           <div className="mt-[0.6em] font-cond text-[1.8em] font-bold uppercase tracking-[0.3em] text-chalk/60">{noise > 85 ? 'Les tribunes sont en feu 🔥' : 'Chaque 🔥 envoyé depuis un téléphone remplit la jauge'}</div>
         </div>
@@ -202,7 +202,7 @@ function RegieScreen({ t, s, noise }: { t: Tournament; s: RegieState; noise: num
         <div className="mt-[0.3em] font-display text-[12em] leading-[0.85]">
           ON REVIENT
           <br />
-          <span className="text-crimson">TOUT DE SUITE</span>
+          <span className="text-flame">TOUT DE SUITE</span>
         </div>
         {s.sub && <div className="mt-[0.8em] font-cond text-[2.4em] font-bold uppercase tracking-widest text-chalk/70">{s.sub}</div>}
       </div>
@@ -273,7 +273,7 @@ function LiveScreen({ t, m, demo }: { t: Tournament; m: Match; demo: boolean }) 
           );
         })}
         <div className="order-2 flex flex-col items-center pt-[8em] text-center">
-          <span className="flex items-center gap-[0.6em] rounded-full bg-crimson px-[1.3em] py-[0.45em] font-cond text-[1.7em] font-extrabold uppercase tracking-[0.2em]">
+          <span className="flex items-center gap-[0.6em] rounded-full bg-flame px-[1.3em] py-[0.45em] font-cond text-[1.7em] font-extrabold uppercase tracking-[0.2em]">
             <span className="h-[0.5em] w-[0.5em] animate-pulse rounded-full bg-white" /> {periodLabel(m.period, m.regulationPeriods)}
           </span>
           <AnimatePresence mode="wait">
@@ -356,7 +356,7 @@ function NextScreen({ t, m }: { t: Tournament; m: Match }) {
             </div>
           );
         })}
-        <div className="order-2 font-display text-[6em] text-crimson">VS</div>
+        <div className="order-2 font-display text-[6em] text-flame">VS</div>
       </div>
       {total > 0 && <div className="mt-[1em] font-cond text-[1.6em] font-bold uppercase tracking-widest text-chalk/50">{total} pronostics</div>}
       <div className="absolute bottom-[3em] right-[3em]">
@@ -391,7 +391,7 @@ function FinalScreen({ t, m }: { t: Tournament; m: Match }) {
               </div>
             );
           })}
-          <div className="order-2 font-display text-[5em] text-crimson">–</div>
+          <div className="order-2 font-display text-[5em] text-flame">–</div>
         </div>
         <div className="mt-[1em] font-display text-[4.5em] leading-none">{t.teams.get(w ?? -1)?.name ?? 'Égalité'} <span className="text-amber">l’emporte</span></div>
       </div>
@@ -404,7 +404,7 @@ function FinalScreen({ t, m }: { t: Tournament; m: Match }) {
             const team = p?.teamId ? t.teams.get(p.teamId) : undefined;
             return (
               <div key={r.pid} className="relative overflow-hidden rounded-[1em] bg-white/[0.05] ring-1 ring-white/10">
-                <motion.div className="absolute inset-y-0 left-0" style={{ background: `linear-gradient(90deg, ${team?.color ?? '#e0185a'}aa, transparent)` }} initial={{ width: 0 }} animate={{ width: `${Math.max(8, r.ratio * 100)}%` }} transition={{ duration: 1, delay: i * 0.1 }} />
+                <motion.div className="absolute inset-y-0 left-0" style={{ background: `linear-gradient(90deg, ${team?.color ?? '#ee4f14'}aa, transparent)` }} initial={{ width: 0 }} animate={{ width: `${Math.max(8, r.ratio * 100)}%` }} transition={{ duration: 1, delay: i * 0.1 }} />
                 <div className="relative flex items-center gap-[1em] p-[0.8em]">
                   <span className={`w-[1.4em] text-center font-display text-[2.4em] ${i === 0 ? 'text-amber' : 'text-chalk/40'}`}>{i + 1}</span>
                   <Avatar src={p?.avatar} name={p?.name ?? ''} em={4.2} color={team?.color} />
@@ -433,7 +433,7 @@ function IdleScreen({ t }: { t: Tournament }) {
         <div className="mt-[0.3em] font-display text-[13em] leading-[0.85]">
           HOOPS
           <br />
-          <span className="text-crimson">BATTLE</span>
+          <span className="text-flame">BATTLE</span>
         </div>
         <div className="mt-[0.8em] font-display text-[3.4em] text-chalk/80">
           {ed.label} · {ed.dates}

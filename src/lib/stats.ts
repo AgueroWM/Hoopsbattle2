@@ -1,4 +1,5 @@
 import type { Match, Player, StatLine, Team, Tournament } from '../data/types';
+import { editionLabel } from '../config/event';
 
 /* ------------------------------------------------------------------
    Agrégats joueurs
@@ -141,7 +142,7 @@ export function rankOf(all: PlayerTotals[], key: StatKey, playerId: number, mode
    Distinctions automatiques — ce qui rend une carte "partageable"
 ------------------------------------------------------------------- */
 
-export interface Badge { label: string; detail?: string; tone: 'gold' | 'crimson' | 'amber' | 'blue' | 'green'; weight: number; icon: string }
+export interface Badge { label: string; detail?: string; tone: 'gold' | 'flame' | 'amber' | 'blue' | 'green'; weight: number; icon: string }
 
 const KEYS: StatKey[] = ['pts', 'reb', 'ast', 'stl', 'blk', 'fg3m'];
 const MATCH_TITLES: Record<string, string> = {
@@ -172,7 +173,7 @@ export function matchBadges(t: Tournament, matchId: number, playerId: number, ed
     const max = Math.max(...lines.map((l) => l[k]));
     if (me[k] > 0 && me[k] === max) {
       const tied = lines.filter((l) => l[k] === max).length > 1;
-      badges.push({ label: tied ? MATCH_TITLES[k].replace('Meilleur', 'Co-meilleur').replace('Roi', 'Co-roi') : MATCH_TITLES[k], detail: `${me[k]} ${STAT_LABEL[k].short}`, tone: k === 'pts' ? 'crimson' : 'amber', weight: (k === 'pts' ? 60 : 40) + me[k] - (tied ? 10 : 0), icon: ICONS[k] });
+      badges.push({ label: tied ? MATCH_TITLES[k].replace('Meilleur', 'Co-meilleur').replace('Roi', 'Co-roi') : MATCH_TITLES[k], detail: `${me[k]} ${STAT_LABEL[k].short}`, tone: k === 'pts' ? 'flame' : 'amber', weight: (k === 'pts' ? 60 : 40) + me[k] - (tied ? 10 : 0), icon: ICONS[k] });
     }
   }
 
@@ -180,7 +181,7 @@ export function matchBadges(t: Tournament, matchId: number, playerId: number, ed
   if (doubles >= 3) badges.push({ label: 'Triple-double', tone: 'gold', weight: 120, icon: '👑' });
   else if (doubles === 2) badges.push({ label: 'Double-double', tone: 'gold', weight: 90, icon: '✌️' });
 
-  if (me.pts >= 20) badges.push({ label: `${me.pts} points`, detail: 'Gros match', tone: 'crimson', weight: 70 + me.pts, icon: '💥' });
+  if (me.pts >= 20) badges.push({ label: `${me.pts} points`, detail: 'Gros match', tone: 'flame', weight: 70 + me.pts, icon: '💥' });
 
   // part des points de l'équipe
   const side = teamOfLine(match, me);
@@ -231,7 +232,7 @@ export function seasonBadges(t: Tournament, playerId: number, editionId: number,
     else if (r && r <= 10 && k === 'pts') out.push({ label: `Top 10 scoreurs`, detail: `${r}e · ${me.pts} pts`, tone: 'blue', weight: 40, icon: '📊' });
   }
   const champ = championOf(t, editionId);
-  if (champ && me.team?.id === champ.id) out.push({ label: `Champion ${editionId === 1 ? 'Édition I' : 'Édition ' + editionId}`, detail: champ.name, tone: 'gold', weight: 220, icon: '🏆' });
+  if (champ && me.team?.id === champ.id) out.push({ label: `Champion ${editionLabel(editionId)}`, detail: champ.name, tone: 'gold', weight: 220, icon: '🏆' });
   return dedupe(out).sort((a, b) => b.weight - a.weight);
 }
 

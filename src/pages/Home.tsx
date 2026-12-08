@@ -289,7 +289,7 @@ export default function Home() {
           <div className="grid items-center gap-10 md:grid-cols-[auto_1fr]">
             {champion && (
               <Reveal>
-                <Link to="/edition-1" className="group flex flex-col items-center text-center">
+                <Link to="/edition-2" className="group flex flex-col items-center text-center">
                   <TeamLogo team={champion} size={190} ring className="shadow-[0_0_100px_-10px_rgba(247,168,35,0.55)] transition-transform duration-700 group-hover:scale-105" />
                   <div className="mt-5 font-display text-5xl">{champion.name}</div>
                   <div className="mt-1 font-cond text-sm font-bold uppercase tracking-[0.3em] text-amber">Champion {prev.label}</div>
@@ -333,7 +333,7 @@ export default function Home() {
                 </div>
               </Reveal>
               <Reveal delay={0.2}>
-                <Link to="/edition-1" className="btn btn-amber mt-8">
+                <Link to="/edition-2" className="btn btn-amber mt-8">
                   <Trophy size={17} /> Revivre l’{prev.label}
                 </Link>
               </Reveal>
@@ -378,7 +378,7 @@ function ScreenPreview() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30" />
         <div className="absolute inset-0 shadow-[inset_0_0_120px_rgba(0,0,0,0.7)]" />
         <div className="absolute left-[3%] top-[5%] flex items-center gap-2 rounded-full bg-[#ff0033] px-3 py-1 font-cond text-[1.1em] font-bold uppercase tracking-widest">
-          Archive · Finale de l’Édition I
+          Archive · Finale de l’Édition II
         </div>
         {inView && (
           <motion.div className="absolute bottom-[6%] left-[3%] origin-bottom-left" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.3, type: 'spring', damping: 20 }}>
@@ -492,14 +492,14 @@ interface DoorProps {
   pos?: string;
 }
 
-/** Les photos d'action de l'Édition I, par groupes de 3, comme une régie qui change de caméra. */
+/** Les photos d'action de l'Édition II, par groupes de 3, comme une régie qui change de caméra. */
 const LIVE_SHOTS = [
   [22, 18, 26],
   [20, 15, 25],
   [19, 21, 22],
 ];
 
-/** Porte « Le live » : un écran de retransmission. Vrai score si un match est en cours, sinon la finale de l'Édition I, dite comme telle. */
+/** Porte « Le live » : un écran de retransmission. Vrai score si un match est en cours, sinon la finale de l'Édition II, dite comme telle. */
 function LiveDoorScreen({ shown, label }: { shown: Match | undefined; label: string }) {
   const { t } = useTournament();
   const tt = t!;
@@ -523,7 +523,7 @@ function LiveDoorScreen({ shown, label }: { shown: Match | undefined; label: str
         <div className="absolute left-[4%] top-[6%] flex items-center gap-1 rounded-full bg-[#ff0033] px-[0.6em] py-[0.25em] font-cond text-[9px] font-bold uppercase tracking-widest md:text-[10px]">
           <span className={`h-1.5 w-1.5 rounded-full bg-white ${live ? 'animate-pulse' : ''}`} /> {label}
         </div>
-        {shown && shown.editionId < EVENT.currentEdition && <div className="absolute right-[4%] top-[7%] rounded bg-black/55 px-[0.5em] py-[0.15em] font-cond text-[8px] font-bold uppercase tracking-wider text-chalk/75 md:text-[9px]">Finale Édition I</div>}
+        {shown && shown.editionId < EVENT.currentEdition && <div className="absolute right-[4%] top-[7%] rounded bg-black/55 px-[0.5em] py-[0.15em] font-cond text-[8px] font-bold uppercase tracking-wider text-chalk/75 md:text-[9px]">Finale Édition II</div>}
         {shown && shown.status !== 'scheduled' && (
           <div className="absolute bottom-[7%] left-[4%] origin-bottom-left" style={{ fontSize: 'clamp(5.5px, 0.75vw, 9px)' }}>
             <ScoreBug t={tt} m={shown} className="text-[1.3em]" />
@@ -546,10 +546,10 @@ function useDoors(): DoorProps[] {
   const shown = live ?? next ?? last ?? archive;
   const label = live ? 'En direct' : next ? 'Au programme' : archive ? 'Archive' : last ? 'Résultat' : 'YouTube';
   return [
-    { to: archive ? `/match/${archive.id}` : '/live', title: live ? 'Le live' : next ? 'Prochain match' : last ? 'Dernier résultat' : archive ? 'Revivre la finale' : 'Le live', sub: archive ? 'Édition I · Feuille de match et statistiques' : live ? 'Score et actions en direct' : next ? fmtDay(next.start) : last ? 'Feuille de match et statistiques' : 'Suivre la prochaine rencontre', screen: <LiveDoorScreen shown={shown ?? undefined} label={label} />, wide: true, icon: Radio, badge: live ? <LiveBadge /> : undefined },
+    { to: archive ? `/match/${archive.id}` : '/live', title: live ? 'Le live' : next ? 'Prochain match' : last ? 'Dernier résultat' : archive ? 'Revivre la finale' : 'Le live', sub: archive ? 'Édition II · Feuille de match et statistiques' : live ? 'Score et actions en direct' : next ? fmtDay(next.start) : last ? 'Feuille de match et statistiques' : 'Suivre la prochaine rencontre', screen: <LiveDoorScreen shown={shown ?? undefined} label={label} />, wide: true, icon: Radio, badge: live ? <LiveBadge /> : undefined },
     { to: '/matchs', title: 'Matchs et stats', sub: 'Calendrier, résultats, feuilles de match', img: '/intro/door-matchs.webp', icon: CalendarDays },
     { to: '/joueurs', title: 'Les joueurs', sub: 'Effectifs, classements, cartes à partager', img: '/archive/joueur-36.webp', icon: Trophy, pos: '50% 22%' },
-    { to: '/equipes', title: 'Les équipes', sub: 'Les effectifs de l’Édition II', img: champion?.logo || '/archive/equipe-1.webp', icon: Tv, pos: '50% 35%', wide: true },
+    { to: '/equipes', title: 'Les équipes', sub: 'Les effectifs de l’Édition III', img: champion?.logo || '/archive/equipe-1.webp', icon: Tv, pos: '50% 35%', wide: true },
   ];
 }
 

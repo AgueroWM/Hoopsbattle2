@@ -59,7 +59,7 @@ export function HypeBar({ matchId, demo = false }: { matchId: number; demo?: boo
           <div className="flex items-center gap-2">
             <span className="font-cond text-xs font-bold uppercase tracking-widest text-chalk/50">Ambiance</span>
             <div className="h-2 w-28 overflow-hidden rounded-full bg-white/10">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-amber via-[#ff5a3d] to-crimson" animate={{ width: `${Math.max(6, heat)}%` }} transition={{ type: 'spring', damping: 20 }} />
+              <motion.div className="h-full rounded-full bg-gradient-to-r from-amber via-[#ff5a3d] to-flame" animate={{ width: `${Math.max(6, heat)}%` }} transition={{ type: 'spring', damping: 20 }} />
             </div>
             {heat > 70 && <span className="text-sm">🔥</span>}
           </div>
@@ -223,7 +223,7 @@ export function MvpVote({ t, match }: { t: Tournament; match: Match }) {
           })}
         </div>
       )}
-      <AnimatePresence>{err && <motion.p className="mt-3 text-xs text-crimson-hot" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{err}</motion.p>}</AnimatePresence>
+      <AnimatePresence>{err && <motion.p className="mt-3 text-xs text-flame-hot" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{err}</motion.p>}</AnimatePresence>
       {mine && !err && <p className="mt-3 text-xs text-muted">Merci ! Ton vote compte pour le trophée « MVP du public ».</p>}
     </div>
   );

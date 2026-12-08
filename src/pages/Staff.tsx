@@ -19,6 +19,7 @@ import {
   Hash,
   HelpCircle,
   FlaskConical,
+  RotateCcw,
 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
@@ -31,9 +32,10 @@ import { fmtDay, fmtTime, periodLabel } from "../lib/format";
 import { getLocal, setLocal } from "../lib/device";
 import { vibrate } from "../lib/perf";
 import { Avatar, TeamLogo } from "../components/ui";
-import { essaiRpc } from "../lib/essaiMatch";
+import { essaiPlays, essaiRpc } from "../lib/essaiMatch";
 import { parseYouTube } from "../lib/stream";
 import { saveMatch, savePlayer } from "../admin/api";
+import CodeLogin from "../admin/CodeLogin";
 
 /* ------------------------------------------------------------------
    Console de la table de marque
@@ -68,12 +70,19 @@ let currentT: Tournament | null = null;
 const call = (name: string, args: Record<string, unknown>) =>
   essai() ? essaiRpc(name, args, currentT) : supabase!.rpc(name, args).then(({ data, error }) => ({ data, error }));
 
+/** Les actions enregistrées d'un match (null : la base n'a pas répondu). */
+async function playIds(matchId: number): Promise<number[] | null> {
+  if (essai()) return essaiPlays().filter((r) => r.match_id === matchId).map((r) => Number(r.id));
+  const { data, error } = await supabase!.from("plays").select("id").eq("match_id", matchId).limit(1000);
+  return error ? null : (data ?? []).map((r) => Number(r.id));
+}
+
 /** Refus définitifs de la base (jamais réglés en renvoyant) : on les explique au lieu de bloquer la file. */
 const REFUS: Record<string, string> = {
   egalite: "Refusé : ce match terminé finirait à égalité. Saisis d’abord le bon panier, puis supprime le mauvais.",
   player_not_in_team: "Refusé : ce joueur n’est pas dans cette équipe.",
   team_not_in_match: "Refusé : cette équipe ne joue pas ce match.",
-  archive_match: "Refusé : match d’archive (Édition I), non modifiable ici.",
+  archive_match: "Refusé : match d’archive (Édition II), non modifiable ici.",
   legacy_match_has_manual_stats: "Refusé : ce match a des stats saisies à la main, la console ne peut pas s’y ajouter.",
   unknown_match: "Refusé : ce match n’existe plus.",
   match_absent_ou_archive: "Refusé : match introuvable ou d’archive.",
@@ -87,13 +96,13 @@ const refusOf = (e: { code?: string; message: string } | null) => {
 const ACTIONS: { kind: PlayKind; label: string; sub?: string; cls: string }[] =
   [
     { kind: "fg2", label: "+2", sub: "Panier", cls: "bg-navy-bright" },
-    { kind: "fg3", label: "+3", sub: "Trois pts", cls: "bg-crimson" },
+    { kind: "fg3", label: "+3", sub: "Trois pts", cls: "bg-flame" },
     { kind: "ft", label: "+1", sub: "Lancer", cls: "bg-sky-600" },
-    { kind: "reb", label: "REB", cls: "bg-orange-600" },
+    { kind: "reb", label: "REB", cls: "bg-yellow-700" },
     { kind: "ast", label: "PD", cls: "bg-emerald-600" },
-    { kind: "stl", label: "INT", cls: "bg-pink-600" },
+    { kind: "stl", label: "INT", cls: "bg-indigo-500" },
     { kind: "blk", label: "CTR", cls: "bg-purple-600" },
-    { kind: "foul", label: "FTE", cls: "bg-rose-800" },
+    { kind: "foul", label: "FTE", cls: "bg-red-800" },
     { kind: "tov", label: "BP", cls: "bg-slate-600" },
   ];
 
@@ -196,53 +205,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  return (
-    <Shell>
-      <form
-        className="panel mx-auto mt-16 flex max-w-sm flex-col gap-3 p-8"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setErr(null);
-          const { error } = await supabase!.auth.signInWithPassword({
-            email,
-            password,
-          });
-          if (error) setErr("Identifiants incorrects.");
-          setBusy(false);
-        }}
-      >
-        <div className="eyebrow">Table de marque</div>
-        <div className="mb-3 font-display text-4xl">Connexion staff</div>
-        <input
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          className="rounded-xl bg-white/5 px-4 py-3 outline-none ring-1 ring-white/10 focus:ring-amber"
-        />
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Mot de passe"
-          className="rounded-xl bg-white/5 px-4 py-3 outline-none ring-1 ring-white/10 focus:ring-amber"
-        />
-        {err && <p className="text-sm text-crimson-hot">{err}</p>}
-        <button disabled={busy} className="btn btn-primary mt-2">
-          {busy ? "Connexion…" : "Entrer"}
-        </button>
-      </form>
-    </Shell>
-  );
+  return <CodeLogin eyebrow="Table de marque" />;
 }
 
 function Console({ email }: { email: string }) {
@@ -333,7 +296,7 @@ function MatchPicker({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-2 p-4">
       <div className="eyebrow mb-2">Choisir un match</div>
-      {!list.length && <p className="text-chalk/75">Les matchs de l’Édition II apparaîtront ici dès leur programmation.</p>}
+      {!list.length && <p className="text-chalk/75">Les matchs de l’Édition III apparaîtront ici dès leur programmation.</p>}
       {list.map((m) => (
         <button
           key={m.id}
@@ -351,7 +314,7 @@ function MatchPicker({
             </div>
           </div>
           <span
-            className={`rounded-full px-2 py-0.5 font-cond text-xs font-bold uppercase ${m.status === "live" ? "bg-crimson text-white" : m.status === "finished" ? "bg-white/10 text-chalk/50" : "bg-amber/20 text-amber"}`}
+            className={`rounded-full px-2 py-0.5 font-cond text-xs font-bold uppercase ${m.status === "live" ? "bg-flame text-white" : m.status === "finished" ? "bg-white/10 text-chalk/50" : "bg-amber/20 text-amber"}`}
           >
             {m.status === "live"
               ? "Live"
@@ -571,6 +534,48 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
     }
   };
 
+  // « Annuler le match » : un essai, ou un coup d'envoi lancé par erreur. Toutes ses actions sont effacées
+  // (score, fautes et feuilles de stats suivent) et il redevient « à venir », à 0-0.
+  const [cancelling, setCancelling] = useState(false);
+  const cancelMatch = async () => {
+    if (cancelling) return;
+    const next = m.status === "finished" && m.nextMatchId !== null ? t.matches.find((x) => x.id === m.nextMatchId) : null;
+    if (next && next.status !== "scheduled")
+      return flash("Le match suivant a déjà commencé : celui-ci ne peut plus être annulé.");
+    if (!confirm("Annuler ce match ?\n\nToutes les actions saisies sont effacées et le match redevient « à venir », à 0-0."))
+      return;
+    if (!essai() && !navigator.onLine) return flash("Hors ligne : reconnecte-toi avant d’annuler le match.");
+    setCancelling(true);
+    try {
+      // les actions de ce match encore en attente ne partiront plus
+      const rest = getLocal<Pending[]>(QUEUE_KEY, []).filter((p) => p.match_id !== m.id);
+      setLocal(QUEUE_KEY, rest);
+      setQueue(rest);
+      const winner = m.scoreA > m.scoreB ? m.teamA : m.scoreB > m.scoreA ? m.teamB : null;
+      // d'abord « à venir » : pendant l'effacement, un match terminé ne déplace plus son qualifié
+      if (!(await setMatch({ status: "scheduled", quarter: 1, started_at: null, finished_at: null }))) return;
+      // puis chaque action, 4 par 4 ; on relit la liste au cas où une action arrivait encore d'un autre appareil
+      for (let round = 0; round < 5; round++) {
+        const ids = await playIds(m.id);
+        if (ids === null) return flash("Base injoignable. Appuie de nouveau sur « Annuler le match ».");
+        if (!ids.length) break;
+        for (let i = 0; i < ids.length; i += 4) {
+          const res = await Promise.all(ids.slice(i, i + 4).map((id) => call("delete_play", { p_play_id: id })));
+          if (res.some((r) => r.error)) return flash("Effacement interrompu. Appuie de nouveau sur « Annuler le match ».");
+        }
+      }
+      // le vainqueur avait pris sa place au tour suivant : elle redevient libre
+      if (next && winner !== null && (m.nextSlot === "B" ? next.teamB : next.teamA) === winner) {
+        const res = await saveMatch({ id: next.id, [m.nextSlot === "B" ? "team_b_id" : "team_a_id"]: null });
+        if (!res.ok) return flash("Match annulé, mais le qualifié du tour suivant est à retirer dans le calendrier.");
+      }
+      setSent(m.id, []);
+      flash("Match annulé : 0-0, à venir");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl p-3">
       {/* barre d'état */}
@@ -643,6 +648,15 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
             <span className="rounded-full bg-white/10 px-3 py-1 font-cond text-xs font-bold uppercase">
               Match terminé · corrections possibles
             </span>
+          )}
+          {(m.status !== "scheduled" || plays.length > 0) && (
+            <button
+              onClick={cancelMatch}
+              disabled={cancelling}
+              className="btn btn-ghost !py-2 text-xs text-flame-hot"
+            >
+              <RotateCcw size={14} /> {cancelling ? "Annulation…" : "Annuler le match"}
+            </button>
           )}
           <button
             onClick={undo}
@@ -817,7 +831,7 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
                       if (error) setRefused(refusOf(error) ?? "Suppression impossible. Vérifie la connexion et réessaie.");
                       else flash("Action supprimée");
                     }}
-                    className="text-chalk/40 hover:text-crimson-hot"
+                    className="text-chalk/40 hover:text-flame-hot"
                     aria-label="Supprimer"
                   >
                     <Trash2 size={14} />
@@ -918,7 +932,7 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
       </AnimatePresence>
 
       {refused && (
-        <div role="alert" className="fixed inset-x-3 bottom-20 z-[61] mx-auto flex max-w-xl items-start gap-3 rounded-2xl bg-crimson px-4 py-3 text-sm font-semibold text-chalk shadow-xl">
+        <div role="alert" className="fixed inset-x-3 bottom-20 z-[61] mx-auto flex max-w-xl items-start gap-3 rounded-2xl bg-flame px-4 py-3 text-sm font-semibold text-chalk shadow-xl">
           <span className="flex-1">{refused}</span>
           <button onClick={() => setRefused(null)} className="shrink-0 rounded-full bg-ink/30 px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-wider">
             Compris
@@ -958,6 +972,7 @@ const HELP: [string, string][] = [
   ["Changement de joueur", "Touche « Terrain » / « Banc » sur la carte du joueur. Ceux du terrain passent en haut de la liste."],
   ["Réseau coupé", "Continue de saisir : les actions attendent sur ce téléphone (« en attente ») et partent toutes seules au retour du réseau. Rien n’est compté deux fois."],
   ["Deux statisticiens sur le même match", "Possible : chacun saisit, rien n’est compté en double. Mieux : un par équipe."],
+  ["Match lancé pour un essai ou par erreur", "« Annuler le match » efface toutes ses actions et le remet « à venir », à 0-0. Le score revient à zéro sur le site."],
   ["Mi-temps, prolongation", "Les flèches − / + changent la période. Une égalité à la fin : passe en prolongation, la clôture est refusée tant que c’est égal."],
   ["Fautes", "4 fautes : le joueur est signalé exclu. Les fautes d’équipe de la période s’affichent sous le score."],
   ["Fin du match", "« Fin du match » valide le score. Le vainqueur passe au tour suivant. Une correction reste possible après."],
@@ -1032,7 +1047,7 @@ function TeamPad({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <span className="block truncate font-display text-2xl">{team.name}</span>
-          <span className={`font-cond text-[11px] font-bold uppercase tracking-wider ${onCourtCount > 5 ? "text-crimson-hot" : "text-chalk/50"}`}>
+          <span className={`font-cond text-[11px] font-bold uppercase tracking-wider ${onCourtCount > 5 ? "text-flame-hot" : "text-chalk/50"}`}>
             {onCourtCount}/5 sur le terrain{onCourtCount > 5 ? " · trop !" : ""}
           </span>
         </div>
@@ -1147,7 +1162,7 @@ function TeamPad({
               </button>
               {(l?.fouls ?? 0) >= 4 && (
                 <span
-                  className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-crimson-hot"
+                  className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-flame-hot"
                   title="Quatrième faute individuelle · joueur exclu"
                 />
               )}

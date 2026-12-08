@@ -15,7 +15,7 @@ import { QrCode } from '../components/Broadcast';
 import { TribuneDuel, useSimDuel } from '../components/TribuneDuel';
 
 /* ------------------------------------------------------------------
-   /tribunes — « La Battle des Tribunes » (PROTOTYPE · Édition II)
+   /tribunes — « La Battle des Tribunes » (PROTOTYPE · Édition III)
    Le tournoi se joue aussi dans les gradins : chaque fan choisit sa tribune,
    ses actions sur le site lui rapportent des points, l'écran géant montre le duel.
    Ici : ce qui est réel (ton choix, tes votes, tes pronostics) est calculé pour de vrai ;
@@ -79,7 +79,7 @@ export default function Tribunes() {
   const act = useMemo(() => myActivity(tt), [tt]);
   const pick = (team: Team) => {
     if (choice?.teamId === team.id) return;
-    if (choice && choice.changed && !confirm('Tu as déjà changé de tribune une fois. Le règlement de l’Édition II ne permettra qu’un seul changement. Continuer quand même (prototype) ?')) return;
+    if (choice && choice.changed && !confirm('Tu as déjà changé de tribune une fois. Le règlement de l’Édition III ne permettra qu’un seul changement. Continuer quand même (prototype) ?')) return;
     const c: Choice = { teamId: team.id, at: new Date().toISOString(), changed: !!choice };
     setLocal(KEY, c);
     setChoice(c);
@@ -94,7 +94,7 @@ export default function Tribunes() {
         <Reveal>
           <div className="eyebrow">Le principe</div>
           <h2 className="mt-2 font-display text-5xl md:text-7xl">
-            Quatre temps, <span className="text-crimson">une seule tribune</span>
+            Quatre temps, <span className="text-flame">une seule tribune</span>
           </h2>
         </Reveal>
         <div className="mt-10 grid gap-4 md:grid-cols-4">
@@ -102,12 +102,12 @@ export default function Tribunes() {
             { icon: Users, t: 'Choisis ta tribune', d: 'Une seule par téléphone. Tu peux changer une fois, pas plus : on ne retourne pas sa veste en pleine finale.' },
             { icon: Flame, t: 'Fais du bruit', d: 'Chaque 🔥 envoyé pendant un match de ton équipe, chaque vote, chaque pronostic juste rapporte des points à ta tribune.' },
             { icon: Tv, t: 'Le duel à l’écran', d: 'Quand ton équipe joue, l’écran géant montre ta tribune contre celle d’en face. Le terrain voit qui pousse le plus fort.' },
-            { icon: Trophy, t: 'Meilleur public', d: 'À la finale, la tribune n°1 est sacrée Meilleur public de l’Édition II, en grand sur l’écran géant.' },
+            { icon: Trophy, t: 'Meilleur public', d: 'À la finale, la tribune n°1 est sacrée Meilleur public de l’Édition III, en grand sur l’écran géant.' },
           ].map((x, i) => (
             <Reveal key={x.t} delay={i * 0.08}>
               <div className="panel h-full p-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-4xl text-crimson">{i + 1}</span>
+                  <span className="font-display text-4xl text-flame">{i + 1}</span>
                   <x.icon className="text-amber" size={22} />
                 </div>
                 <div className="mt-4 font-display text-3xl">{x.t}</div>
@@ -156,7 +156,7 @@ export default function Tribunes() {
         <Reveal>
           <div className="eyebrow">Sur l’écran géant</div>
           <h2 className="mt-2 font-display text-5xl md:text-7xl">
-            Le terrain voit <span className="text-crimson">qui pousse</span>
+            Le terrain voit <span className="text-flame">qui pousse</span>
           </h2>
           <p className="mt-3 max-w-2xl text-chalk/60">Pendant le match, la régie peut afficher le duel des deux tribunes. Les couleurs se repoussent en direct, les foules sautent quand leur camp envoie du feu.</p>
         </Reveal>
@@ -202,7 +202,7 @@ export default function Tribunes() {
                 <li>· Le classement est public, en direct, et figé au coup de sifflet final de la finale.</li>
               </ul>
               <div className="mt-6 rounded-2xl bg-white/[0.04] p-4 text-xs text-chalk/50 ring-1 ring-white/10">
-                Prototype : ton choix de tribune, tes votes et tes pronostics sont réels et restent sur ce téléphone. Le duel et le classement sont simulés tant que la base de l’Édition II n’est pas branchée.
+                Prototype : ton choix de tribune, tes votes et tes pronostics sont réels et restent sur ce téléphone. Le duel et le classement sont simulés tant que la base de l’Édition III n’est pas branchée.
               </div>
             </div>
           </Reveal>
@@ -297,7 +297,7 @@ function SupporterCard({ team, choice, act }: { team: Team | null; choice: Choic
         </div>
       </div>
       <p className="mt-3 text-xs text-chalk/45">
-        Points calculés avec tes vrais votes et pronostics faits sur ce téléphone{act.pending ? ` (${act.pending} pronostic${act.pending > 1 ? 's' : ''} en attente de résultat)` : ''}. Les 🔥 compteront à partir de l’Édition II.
+        Points calculés avec tes vrais votes et pronostics faits sur ce téléphone{act.pending ? ` (${act.pending} pronostic${act.pending > 1 ? 's' : ''} en attente de résultat)` : ''}. Les 🔥 compteront à partir de l’Édition III.
       </p>
     </motion.div>
   );
@@ -339,7 +339,7 @@ function Leaderboard({ teams, mine }: { teams: Team[]; mine: number | null }) {
       </div>
       <div className="relative mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="rounded-full bg-amber/15 px-3 py-1 font-cond text-xs font-extrabold uppercase tracking-[0.2em] text-amber ring-1 ring-amber/40">Chiffres simulés · aperçu de l’interface</span>
-        <span className="text-xs text-chalk/40">Le vrai classement démarre avec l’Édition II.</span>
+        <span className="text-xs text-chalk/40">Le vrai classement démarre avec l’Édition III.</span>
       </div>
       <ol className="relative space-y-2">
         {rows.map((r, i) => (

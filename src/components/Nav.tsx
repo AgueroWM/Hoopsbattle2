@@ -1,5 +1,5 @@
 import { NavLink, Link, useLocation } from 'react-router';
-import { Home, CalendarDays, Users, Shield, Radio, Trophy, Images, KeyRound } from 'lucide-react';
+import { Home, CalendarDays, Users, Shield, Radio, Trophy, Images } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTournament } from '../data/store';
 import { dbHealth } from '../data/source';
@@ -7,9 +7,11 @@ import { supabase } from '../lib/supabase';
 import { currentLive } from '../lib/edition';
 import { EVENT } from '../config/event';
 import { on } from '../config/features';
+import { ADMIN_PATH } from '../config/acces';
 
 /** pages plein écran sans menu : console staff, écran géant, incrustation YouTube */
-export const isBare = (path: string) => /^\/(staff|ecran|overlay|admin|match\/\d+\/film)(\/|$)/.test(path);
+export const isBare = (path: string) =>
+  path === ADMIN_PATH || path.startsWith(`${ADMIN_PATH}/`) || /^\/(ecran|overlay|match\/\d+\/film)(\/|$)/.test(path);
 
 const HOME = { to: '/', label: 'Accueil', icon: Home };
 const MATCHS = { to: '/matchs', label: 'Matchs', icon: CalendarDays };
@@ -43,7 +45,7 @@ export function TopNav() {
           {/* logo entier, fond transparent : rien n'est rogné */}
           <img src="/brand/logo-hb.webp" alt="" width={400} height={303} className="h-10 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:rotate-[-6deg] md:h-12" />
           <span className="font-display text-xl tracking-wide md:text-2xl">
-            HOOPS <span className="text-crimson">BATTLE</span>
+            HOOPS <span className="text-flame">BATTLE</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
@@ -72,10 +74,6 @@ export function TopNav() {
           ) : (
             <span className="hidden font-cond text-sm font-bold uppercase tracking-widest text-chalk/75 lg:inline">{EVENT.editions[EVENT.currentEdition].label}</span>
           )}
-          {/* l'accès du staff (statisticiens), toujours à portée de main */}
-          <Link to="/admin" className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-2 font-cond text-xs font-bold uppercase tracking-widest text-chalk/80 ring-1 ring-white/15 transition hover:bg-white/10 hover:text-chalk">
-            <KeyRound size={13} /> Admin
-          </Link>
         </div>
       </div>
     </header>
@@ -96,7 +94,7 @@ export function MobileDock() {
             <NavLink key={l.to} to={l.to} end={l.to === '/'} className="flex flex-1 justify-center">
               {({ isActive }) =>
                 center ? (
-                  <span className={`-mt-7 grid h-16 w-16 place-items-center rounded-full ${live ? 'bg-gradient-to-br from-crimson to-[#ff5a3d] shadow-[0_10px_30px_-5px_rgba(224,24,90,0.8)]' : 'bg-gradient-to-br from-amber to-[#ff8a1f] shadow-[0_10px_30px_-8px_rgba(247,168,35,0.8)]'} ring-4 ring-ink`}>
+                  <span className={`-mt-7 grid h-16 w-16 place-items-center rounded-full ${live ? 'bg-gradient-to-br from-flame to-[#ff5a3d] shadow-[0_10px_30px_-5px_rgba(238,79,20,0.8)]' : 'bg-gradient-to-br from-amber to-[#ff8a1f] shadow-[0_10px_30px_-8px_rgba(247,168,35,0.8)]'} ring-4 ring-ink`}>
                     <span className="flex flex-col items-center text-ink">
                       <Radio size={20} className={live ? 'text-white' : ''} />
                       <span className={`font-cond text-[10px] font-extrabold uppercase tracking-wider ${live ? 'text-white' : ''}`}>Live</span>
@@ -126,7 +124,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
         <div>
           <div className="font-display text-4xl">
-            HOOPS <span className="text-crimson">BATTLE</span>
+            HOOPS <span className="text-flame">BATTLE</span>
           </div>
           <p className="mt-3 max-w-sm text-sm text-muted">
             {EVENT.tagline}. Le tournoi de basket de {EVENT.city}, ses stats officielles et ses cartes joueurs.
@@ -143,8 +141,8 @@ export function Footer() {
               {l.label}
             </Link>
           ))}
-          <Link to="/edition-1" className="text-amber/80 hover:text-amber">
-            Hommage Édition I
+          <Link to="/edition-2" className="text-amber/80 hover:text-amber">
+            Hommage Édition II
           </Link>
         </div>
         <div className="text-sm text-muted">
@@ -160,7 +158,7 @@ export function Footer() {
             <a href={EVENT.instagram} target="_blank" rel="noreferrer" className="text-chalk hover:text-amber">@omega_sport242</a> sur Instagram et Facebook
           </p>
           <p className="mt-4 text-xs opacity-60">
-            {t?.source === 'cache' ? 'Hors ligne · dernière version reçue' : t?.source === 'demo' && supabase && dbHealth() === 'unreachable' ? 'Hors ligne · archive de l’Édition I' : t?.source === 'demo' ? 'Archive de l’Édition I' : t?.statsUnavailable ? 'Statistiques momentanément indisponibles' : t ? 'Données en direct' : 'Chargement'} · © {new Date().getFullYear()} HOOPS BATTLE
+            {t?.source === 'cache' ? 'Hors ligne · dernière version reçue' : t?.source === 'demo' && supabase && dbHealth() === 'unreachable' ? 'Hors ligne · archive de l’Édition II' : t?.source === 'demo' ? 'Archive de l’Édition II' : t?.statsUnavailable ? 'Statistiques momentanément indisponibles' : t ? 'Données en direct' : 'Chargement'} · © {new Date().getFullYear()} HOOPS BATTLE
           </p>
         </div>
       </div>

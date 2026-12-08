@@ -125,7 +125,7 @@ export default function IntroShoot({ onDone, onFirstFrame, onFallback, contained
 
       {scored && (
         <>
-          <motion.div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_32%,rgba(255,226,170,0.85),rgba(224,24,90,0.3)_40%,transparent_70%)]" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1.1 }} />
+          <motion.div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_32%,rgba(255,226,170,0.85),rgba(238,79,20,0.3)_40%,transparent_70%)]" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1.1 }} />
           <div className="pointer-events-none absolute inset-x-0 top-[52%] -translate-y-1/2 px-[4cqw]">
             <IntroTitle show />
           </div>

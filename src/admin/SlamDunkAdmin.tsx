@@ -6,6 +6,7 @@ import { REGIE_IDLE, sendRegie, useRegie, type RegieState } from '../lib/regie';
 import { parseYouTube } from '../lib/stream';
 import DunkRegie from './DunkRegie';
 import { Card, Field, Head, Help, inputCls, useToast } from './ui';
+import { ADMIN_PATH } from '../config/acces';
 
 /* ------------------------------------------------------------------
    Slam dunk (espace organisation) : le concours pas à pas + son direct YouTube.
@@ -66,7 +67,7 @@ export default function SlamDunkAdmin({ t }: { t: Tournament }) {
               Ouvrir l’écran <ExternalLink size={12} />
             </a>
             <span className="mx-2 text-chalk/30">·</span>
-            <a href="/admin/regie" className="text-chalk/60 underline-offset-2 hover:underline">
+            <a href={`${ADMIN_PATH}/regie`} className="text-chalk/60 underline-offset-2 hover:underline">
               Régie avancée de l’écran (annonces, partenaires…)
             </a>
           </p>

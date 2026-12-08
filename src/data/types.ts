@@ -116,7 +116,7 @@ export interface Tournament {
   plays: Play[];
   highlights: Highlight[];
   votes: VoteCount[];
-  /** supabase = base en direct ; cache = dernière version reçue (base injoignable) ; demo = archive de l'Édition I */
+  /** supabase = base en direct ; cache = dernière version reçue (base injoignable) ; demo = archive de l'Édition II */
   source: 'supabase' | 'cache' | 'demo';
   loadedAt: number;
 }

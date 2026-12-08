@@ -34,7 +34,7 @@ export default function PhotoScreen() {
           <div className="mt-[0.2em] font-display text-[10em] leading-[0.85]">
             ENVOIE
             <br />
-            <span className="text-crimson">TA PHOTO</span>
+            <span className="text-flame">TA PHOTO</span>
           </div>
         </div>
       )}
