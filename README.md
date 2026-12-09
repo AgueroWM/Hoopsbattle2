@@ -1,6 +1,6 @@
 # HOOPS BATTLE · Édition III
 
-Le site officiel du HOOPS BATTLE, le tournoi de basket de Pointe-Noire : **[www.hoopscg.com](https://www.hoopscg.com)**.
+Le site du HOOPS BATTLE, le tournoi de basket de Pointe-Noire.
 
 Édition III : les 12, 13 et 19 décembre 2026, au Terrain Omega Sport (centre-ville, en face du Zanzi).
 
