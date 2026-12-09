@@ -10,7 +10,9 @@
 --     sans lien YouTube collé pendant les essais (à recoller le jour J) ;
 --   · les qualifiés poussés au tour suivant pendant les essais ;
 --   · le concours de slam dunk : passages, notes des juges, votes du public ;
---   · les votes MVP et pronostics éventuels.
+--   · les votes MVP et pronostics éventuels ;
+--   · l'état de la régie (écran et téléphones) : mode automatique, sans le direct
+--     YouTube ni la « révélation d'équipe » des essais. Le format du dunk est gardé.
 -- Ne touche pas : équipes, joueurs, dossards, photos, horaires, programme,
 -- comptes, archive de l'Édition II.
 -- =====================================================================
@@ -48,6 +50,13 @@ delete from public.dunk_passages where edition_id = 2;
 -- 5. Votes MVP et pronostics (options cachées, mais au cas où)
 delete from public.fan_votes where match_id in (select id from public.matches where edition_id = 2);
 delete from public.predictions where match_id in (select id from public.matches where edition_id = 2);
+
+-- 6. La régie : mode automatique, sans le direct ni l'affichage des essais (le format du concours de dunk reste)
+update public.screen_state
+   set state = jsonb_build_object('mode', 'auto', 'at', (extract(epoch from now()) * 1000)::bigint)
+            || case when state ? 'dunk' then jsonb_build_object('dunk', state -> 'dunk') else '{}'::jsonb end,
+       updated_at = now()
+ where id = 1;
 
 commit;
 

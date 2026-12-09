@@ -29,7 +29,8 @@ const pid = (await one('select id from players where id >= 1000 order by id limi
 const passage = (await one(`select public.dunk_annoncer(1, ${pid}, null) id`)).id;
 await db.exec(`insert into dunk_notes (passage_id, appareil, note) values (${passage}, 'appareil-test-1', 9);
   insert into fan_votes (match_id, player_id, device_id) values (${m1.id}, ${pid}, 'appareil-test-1');
-  insert into predictions (match_id, team_id, device_id) values (${m2.id}, ${m2.team_a_id}, 'appareil-test-1');`);
+  insert into predictions (match_id, team_id, device_id) values (${m2.id}, ${m2.team_a_id}, 'appareil-test-1');
+  update screen_state set state = '{"mode":"team","teamId":1001,"title":"Nouvelle équipe","stream":"jfKfPfyJRdk","dunk":{"juges":3,"tours":[3],"public":false},"at":1}'::jsonb where id = 1;`);
 assert.equal((await one(`select status from matches where id = ${m1.id}`)).status, 'finished');
 const promoted = await one(`select count(*)::int n from matches n join matches m on m.next_match_id = n.id where m.id = ${m1.id} and (n.team_a_id = ${m1.team_a_id} or n.team_b_id = ${m1.team_a_id})`);
 assert.equal(promoted.n, 1, 'le vainqueur des essais a été poussé au tour suivant');
@@ -49,6 +50,11 @@ const s = await one(`select
 assert.deepEqual(s, { pas_a_venir: 0, pas_a_zero: 0, traces: 0, actions: 0, feuilles: 0, passages: 0, notes: 0, votes: 0, pronos: 0 });
 const after = await rows('select id, team_a_id, team_b_id, start_time, edition2_code from matches where edition_id = 2 order by id');
 assert.deepEqual(after, before, 'le programme (équipes, horaires, codes) revient exactement à son état de départ');
+const regie = (await one('select state from screen_state where id = 1')).state;
+assert.equal(regie.mode, 'auto', 'la régie revient en mode automatique');
+assert.ok(!('stream' in regie) && !('teamId' in regie) && !('title' in regie), 'le direct et la révélation des essais sont retirés');
+assert.deepEqual(regie.dunk, { juges: 3, tours: [3], public: false }, 'le format du concours de dunk est gardé');
+assert.ok(regie.at > 1e12, 'la régie porte une date récente (les téléphones la prennent en compte)');
 const archive = await one('select count(*)::int n from player_stats p join matches m on m.id = p.match_id where m.edition_id = 1');
 assert.ok(archive.n > 0, "l'archive de l'Édition II n'est pas touchée");
 console.log('remise à zéro vérifiée :', s, `· archive intacte (${archive.n} lignes de stats)`);

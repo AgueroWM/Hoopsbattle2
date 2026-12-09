@@ -82,7 +82,7 @@ export function PlayByPlay({ t, plays, match, limit = 40 }: { t: Tournament; pla
               {player ? <Avatar src={player.avatar} name={player.name} size={32} color={team?.color} /> : <span className="w-8 text-center text-lg">{k.icon}</span>}
               <div className="min-w-0 flex-1">
                 <div className={`truncate font-cond font-extrabold uppercase ${big ? 'text-amber' : ''}`}>
-                  {k.icon} {p.kind === 'note' ? p.note : k.label}
+                  {player ? `${k.icon} ` : ''}{p.kind === 'note' ? p.note : k.label}
                 </div>
                 <div className="truncate text-xs text-muted">{player ? `${player.name}${player.number !== null ? ` #${player.number}` : ''}` : team?.name}</div>
               </div>

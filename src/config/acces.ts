@@ -11,6 +11,7 @@ export const ADMIN_PATH = '/table-de-marque-7k2q';
 /** La console de saisie des stats, sous la même adresse. */
 export const CONSOLE_PATH = `${ADMIN_PATH}/console`;
 
-/** Le compte partagé des statisticiens. Sur la page de connexion, ils ne tapent que le code,
- *  qui est le mot de passe de ce compte (à créer dans Supabase → Authentication → Add user). */
+/** Les comptes partagés, créés en une étape par supabase/compte-statisticien.sql.
+ *  Sur la page de connexion, on ne tape que le code : le site essaie le compte statisticien, puis celui de la Direction. */
 export const STATS_EMAIL = 'statisticien@hoopscg.com';
+export const DIRECTION_EMAIL = 'direction@hoopscg.com';

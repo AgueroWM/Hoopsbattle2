@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { KeyRound } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { STATS_EMAIL } from '../config/acces';
+import { DIRECTION_EMAIL, STATS_EMAIL } from '../config/acces';
 import { inputCls } from './ui';
 
 /**
- * Connexion de l'organisation. Le statisticien tape seulement son code (le mot de passe du compte partagé).
+ * Connexion de l'organisation. On tape seulement son code (statisticien ou Direction, voir supabase/compte-statisticien.sql).
  * « Se connecter avec un email » reste possible pour un compte personnel (Direction).
  */
 export default function CodeLogin({ eyebrow = 'Espace organisation' }: { eyebrow?: string }) {
@@ -22,7 +22,9 @@ export default function CodeLogin({ eyebrow = 'Espace organisation' }: { eyebrow
     setBusy(true);
     setErr(null);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: withEmail ? email.trim() : STATS_EMAIL, password: code });
+      let { error } = await supabase.auth.signInWithPassword({ email: withEmail ? email.trim() : STATS_EMAIL, password: code });
+      // un code seul : si ce n'est pas celui du statisticien, c'est peut-être celui de la Direction
+      if (!withEmail && error?.status === 400) ({ error } = await supabase.auth.signInWithPassword({ email: DIRECTION_EMAIL, password: code }));
       if (error)
         setErr(
           error.status === 400

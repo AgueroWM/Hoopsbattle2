@@ -71,7 +71,7 @@ export default function Teams() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="eyebrow mb-2">Archives · {prev.label}</div>
-              <h2 className="font-display text-5xl md:text-6xl">Ils ont écrit la première page</h2>
+              <h2 className="font-display text-5xl md:text-6xl">Ils ont écrit l’Édition II</h2>
             </div>
             <Link to="/edition-2" className="font-cond text-sm font-bold uppercase tracking-widest text-amber">
               Hommage {prev.label} →

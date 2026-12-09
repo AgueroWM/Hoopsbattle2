@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import type { Team, Tournament } from '../data/types';
-import { NOTES, dunkMax, dunkMessage, dunkTotal, fmtNote, type DunkEngine, type DunkError, type DunkPassage } from '../lib/dunk';
+import { DUNK_FORMAT, NOTES, dunkMax, dunkMessage, dunkTotal, fmtNote, type DunkEngine, type DunkError, type DunkFormat, type DunkPassage } from '../lib/dunk';
 import { vibrate } from '../lib/perf';
 
 /* Pièces visuelles du concours, partagées par le téléphone (/slam-dunk) et l'écran géant (/ecran).
@@ -151,7 +151,7 @@ export function useCountUp(target: number | null, delayMs: number, instant: bool
 
 /** Une carte de note : face cachée (« ? ») puis retournée. */
 function NoteCard({ label, value, hidden, delay, instant, accent = false, sub }: { label: string; value: string; hidden: boolean; delay: number; instant: boolean; accent?: boolean; sub?: string }) {
-  const front = accent ? 'bg-gradient-to-b from-flame to-[#8f0f3a] ring-flame-hot/60 text-chalk' : 'bg-gradient-to-b from-[#1b2547] to-night ring-white/15 text-chalk';
+  const front = accent ? 'bg-gradient-to-b from-flame to-[#7a2606] ring-flame-hot/60 text-chalk' : 'bg-gradient-to-b from-[#1b2547] to-night ring-white/15 text-chalk';
   return (
     <div className="flex flex-col items-center gap-[0.5em]">
       <div style={{ perspective: '40em' }}>
@@ -177,11 +177,13 @@ function NoteCard({ label, value, hidden, delay, instant, accent = false, sub }:
 }
 
 /**
- * Les 4 juges + le public, puis le total.
+ * Les juges + le public, puis le total.
  * `hidden` : cartes face cachée (les juges délibèrent). `instant` : tout de suite (page ouverte après coup).
+ * `format` : combien de cartes avant les notes, et si le public vote (sa carte reste si un vote a compté).
  */
-export function RevealBoard({ p, hidden = false, instant = false, showTotal = true }: { p: DunkPassage; hidden?: boolean; instant?: boolean; showTotal?: boolean }) {
-  const judges = p.judgeNotes ?? [null, null, null, null];
+export function RevealBoard({ p, hidden = false, instant = false, showTotal = true, format = DUNK_FORMAT }: { p: DunkPassage; hidden?: boolean; instant?: boolean; showTotal?: boolean; format?: DunkFormat }) {
+  const judges = p.judgeNotes ?? Array<number | null>(format.juges).fill(null);
+  const withPublic = format.public || p.publicNote !== null;
   const step = 0.45;
   const publicDelay = 0.4 + judges.length * step + 0.5;
   const totalDelay = publicDelay + 0.9;
@@ -193,8 +195,12 @@ export function RevealBoard({ p, hidden = false, instant = false, showTotal = tr
         {judges.map((n, i) => (
           <NoteCard key={i} label={`Juge ${i + 1}`} value={fmtNote(n)} hidden={hidden || n === null} delay={0.4 + i * step} instant={instant} />
         ))}
-        <div className="mx-[0.2em] self-stretch w-[0.08em] bg-white/15" />
-        <NoteCard label="Public" sub={p.publicVotes ? `${p.publicVotes} vote${p.publicVotes > 1 ? 's' : ''}` : 'aucun vote'} value={fmtNote(p.publicNote)} hidden={hidden} delay={publicDelay} instant={instant} accent />
+        {withPublic && (
+          <>
+            <div className="mx-[0.2em] self-stretch w-[0.08em] bg-white/15" />
+            <NoteCard label="Public" sub={p.publicVotes ? `${p.publicVotes} vote${p.publicVotes > 1 ? 's' : ''}` : 'aucun vote'} value={fmtNote(p.publicNote)} hidden={hidden} delay={publicDelay} instant={instant} accent />
+          </>
+        )}
       </div>
       {showTotal && !hidden && total !== null && (
         <motion.div className="relative mt-[1.4em] flex items-baseline gap-[0.4em]" initial={{ opacity: instant ? 1 : 0, y: instant ? 0 : 20, scale: instant ? 1 : 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: instant ? 0 : totalDelay, type: 'spring', damping: 13, stiffness: 170 }}>

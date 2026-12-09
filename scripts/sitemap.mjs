@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const SITE = 'https://www.hoopscg.com';
-const STATIC = ['/', '/live', '/matchs', '/joueurs', '/classements', '/equipes', '/slam-dunk', '/edition-2'];
+const STATIC = ['/', '/live', '/matchs', '/joueurs', '/classements', '/equipes', '/slam-dunk', '/edition-2', '/edition-1'];
 
 function supabaseConfig() {
   const src = readFileSync(new URL('../src/lib/supabase.ts', import.meta.url), 'utf8');

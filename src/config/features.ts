@@ -8,7 +8,8 @@
    chaque option sur CET appareil seulement. Le public voit toujours les valeurs ci-dessous.
 ------------------------------------------------------------------- */
 export const FEATURES = {
-  introFilm: true,
+  introFilm: false, // 9 déc. : coupé à la demande de l'organisation (le ballon au démarrage) ; l'accueil s'ouvre sur l'affiche
+  heroAffiche: true, // 9 déc. : l'affiche officielle, animée, en ouverture de l'accueil (sinon : le plan du film)
   ballon3d: false, // 8 déc. : coupé pour la version provisoire (trop lourd sur certains téléphones)
   accueilPortes: true,
   accueilTeaser: true,
@@ -35,6 +36,7 @@ export type Feature = keyof typeof FEATURES;
 /** Ce que chaque option montre, et où (pour la page /labo/options). */
 export const OPTIONS: { id: Feature; group: string; label: string; where: string }[] = [
   { id: 'introFilm', group: 'Accueil', label: 'Le film d’intro', where: 'Au premier passage sur l’accueil, et le lien « Revoir le film »' },
+  { id: 'heroAffiche', group: 'Accueil', label: 'L’affiche en ouverture', where: 'L’affiche officielle animée en haut de l’accueil (sinon : l’image du film d’intro et le grand titre)' },
   { id: 'ballon3d', group: 'Accueil', label: 'Le ballon 3D interactif', where: 'Le ballon qu’on fait tourner sur l’accueil (sinon : l’image du film, sans ballon)' },
   { id: 'accueilPortes', group: 'Accueil', label: 'Les grandes portes', where: 'Live, Matchs, Joueurs, Équipes… sous l’image d’accueil' },
   { id: 'accueilTeaser', group: 'Accueil', label: 'La bande-annonce', where: 'Les deux vidéos et l’affiche officielles d’Omega Sport, sur l’accueil (et sur Live tant qu’aucun match n’est en cours)' },

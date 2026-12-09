@@ -85,6 +85,43 @@ export const fmtNote = (n: number | null | undefined) => (n === null || n === un
 export const inProgress = (p: DunkPassage) => p.status === 'annonce' || p.status === 'vote' || p.status === 'juges';
 export const NOTES = [5, 6, 7, 8, 9, 10];
 
+/* ------------------------------------------------------------------
+   Le format du concours : réglé dans la régie, partagé avec les téléphones et l'écran
+   (avec l'état de la régie, table screen_state). La base accepte de 1 à 6 juges, notés de 5 à 10.
+   La finale est toujours le tour 3 : retirer le 2e tour ne change rien au classement ni au sacre.
+------------------------------------------------------------------- */
+export interface DunkFormat {
+  /** nombre de juges (1 à 6) */
+  juges: number;
+  /** les tours joués, parmi 1 (1er tour), 2 (2e tour) et 3 (finale) */
+  tours: number[];
+  /** le public vote et compte comme un juge de plus */
+  public: boolean;
+}
+export const DUNK_FORMAT: DunkFormat = { juges: 4, tours: [1, 2, 3], public: true };
+export const TOURS_POSSIBLES: { tours: number[]; label: string }[] = [
+  { tours: [1, 2, 3], label: '1er tour · 2e tour · finale' },
+  { tours: [1, 3], label: '1er tour · finale' },
+  { tours: [3], label: 'Finale seule' },
+];
+export function formatOf(f?: Partial<DunkFormat> | null): DunkFormat {
+  const juges = Math.round(Number(f?.juges));
+  const tours = Array.isArray(f?.tours) ? [...new Set(f.tours.filter((r) => r === 1 || r === 2 || r === 3))].sort((a, b) => a - b) : [];
+  return {
+    juges: juges >= 1 && juges <= 6 ? juges : DUNK_FORMAT.juges,
+    tours: tours.includes(3) ? tours : DUNK_FORMAT.tours,
+    public: typeof f?.public === 'boolean' ? f.public : DUNK_FORMAT.public,
+  };
+}
+const jugesTxt = (n: number) => `${n} juge${n > 1 ? 's' : ''}`;
+/** « 4 juges + le public » */
+export const formatJury = (f: DunkFormat) => `${jugesTxt(f.juges)}${f.public ? ' + le public' : ''}`;
+/** le public, « 5e juge » */
+export const publicRang = (f: DunkFormat) => `${f.juges + 1}e juge`;
+/** le total maximum d'un dunk : 10 par juge, et 10 pour le public */
+export const formatMax = (f: DunkFormat) => f.juges * 10 + (f.public ? 10 : 0);
+export const toursTxt = (f: DunkFormat) => TOURS_POSSIBLES.find((x) => x.tours.join() === f.tours.join())?.label ?? f.tours.map(roundLabel).join(' · ');
+
 /* ================= moteur « live » : la vraie base ================= */
 
 const CODES = Object.keys(MESSAGES);

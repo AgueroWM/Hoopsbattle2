@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Crown, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Crown } from 'lucide-react';
 import { useTournament } from '../data/store';
 import { EVENT, editionLabel } from '../config/event';
 import { currentUpcoming } from '../lib/edition';
@@ -124,24 +124,45 @@ export default function Rankings() {
             prevLabel={editionLabel(prev)}
           >
             {prevTotals.length > 0 && (
-              <div className="mt-10">
-                <div className="eyebrow mb-2">Archives · {editionLabel(prev)}</div>
+              <div className="mt-12">
+                <div className="eyebrow mb-2">Tenants du titre · {editionLabel(prev)}</div>
                 <h2 className="font-display text-4xl leading-none md:text-6xl">
                   Leurs couronnes sont <span className="text-fire">à prendre</span>
                 </h2>
-                <p className="mt-3 max-w-xl text-sm text-chalk/60">Les meilleurs de l’{editionLabel(prev)}. Au premier panier de cette édition, la course repart de zéro.</p>
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <p className="mt-3 max-w-xl text-sm text-chalk/60">Les meilleurs de l’{editionLabel(prev)}. Au premier panier de l’{editionLabel(edition)}, la course repart de zéro.</p>
+                <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
                   {(['pts', 'reb', 'ast', 'stl', 'blk', 'fg3m'] as StatKey[]).map((c, i) => {
                     const king = leaders(prevTotals, c, 'total', 1)[0];
                     if (!king) return null;
                     return (
-                      <motion.div key={c} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.6, ease: EASE }}>
-                        <Link to={profile(king, prev)} state={state} className="rk-card group flex h-full flex-col items-center rounded-2xl px-3 pb-4 pt-5 text-center">
-                          <Crown size={16} className="mb-2 text-amber" />
-                          <Portrait p={king} size={64} />
-                          <span className="mt-3 line-clamp-2 font-cond text-sm font-extrabold uppercase leading-tight">{king.player.name}</span>
-                          <span className="mt-2 stat-num text-3xl text-fire">{king[c]}</span>
-                          <span className="font-cond text-[11px] font-bold uppercase tracking-widest text-chalk/50">{STAT_LABEL[c].long}</span>
+                      <motion.div key={c} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-30px' }} transition={{ delay: (i % 3) * 0.08, duration: 0.7, ease: EASE }}>
+                        <Link to={profile(king, prev)} state={state} className="rk-card group relative flex h-full flex-col overflow-hidden rounded-[1.4rem] p-3 md:p-5">
+                          {/* le record à battre, en filigrane */}
+                          <span aria-hidden className="rk-ghost pointer-events-none absolute -right-1 -top-3 font-display text-[6.5rem] leading-none md:-top-5 md:text-[9rem]">
+                            {king[c]}
+                          </span>
+                          <span className="relative flex items-center gap-1.5 font-display text-lg leading-none md:text-2xl">
+                            <Crown size={15} className="shrink-0 text-amber" /> {STAT_LABEL[c].long}
+                          </span>
+                          <span className="relative mb-4 mt-4 flex flex-col items-center gap-2 text-center md:mb-0 md:flex-row md:items-center md:gap-4 md:text-left">
+                            <span className="grayscale-[0.7] transition duration-500 group-hover:grayscale-0">
+                              <Portrait p={king} size={56} />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block font-cond text-[10px] font-bold uppercase tracking-widest text-chalk/45">Tenant du titre</span>
+                              <span className="line-clamp-2 font-cond text-sm font-extrabold uppercase leading-tight md:text-base">{king.player.name}</span>
+                              <span className="mt-0.5 flex items-baseline justify-center gap-1 md:justify-start">
+                                <span className="stat-num text-3xl text-chalk/85 md:text-4xl">{king[c]}</span>
+                                <span className="font-cond text-[10px] font-bold uppercase tracking-widest text-chalk/40">{STAT_LABEL[c].short}</span>
+                              </span>
+                            </span>
+                          </span>
+                          <span className="rk-open relative mt-auto flex items-center justify-center gap-2 rounded-lg px-3 py-2 md:mt-4 md:justify-between">
+                            <span className="hidden font-cond text-[10px] font-bold uppercase tracking-widest text-chalk/55 md:inline">{editionLabel(edition)}</span>
+                            <span className="flex items-center gap-1.5 whitespace-nowrap font-display text-base leading-none text-amber md:text-lg">
+                              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber" /> À prendre
+                            </span>
+                          </span>
                         </Link>
                       </motion.div>
                     );
@@ -152,7 +173,7 @@ export default function Rankings() {
           </Empty>
         ) : !cat ? (
           <>
-            {/* le roi des marqueurs, sur la grande scène */}
+            {/* le roi des marqueurs, sur la grande scène (son total en filigrane) */}
             <King list={rank('pts', 'total')} edition={edition} state={state} onAll={() => changeParam('stat', 'pts')} />
             {/* une couronne par statistique */}
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -169,9 +190,12 @@ export default function Rankings() {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: '-40px' }}
                       transition={{ delay: (i % 3) * 0.07, duration: 0.7, ease: EASE }}
-                      className="rk-card overflow-hidden rounded-[1.4rem]"
+                      className="rk-card relative overflow-hidden rounded-[1.4rem]"
                     >
-                      <button onClick={() => changeParam('stat', c)} className="flex w-full items-center justify-between gap-3 px-5 pb-1 pt-4 text-left">
+                      <span aria-hidden className="rk-ghost pointer-events-none absolute -right-2 -top-6 font-display text-[8.5rem] leading-none">
+                        {value(top[0], c, 'total')}
+                      </span>
+                      <button onClick={() => changeParam('stat', c)} className="relative flex w-full items-center justify-between gap-3 px-5 pb-1 pt-4 text-left">
                         <span className="flex items-center gap-2 font-display text-2xl leading-none">
                           <Crown size={17} className="text-amber" /> {title(c)}
                         </span>
@@ -179,7 +203,7 @@ export default function Rankings() {
                           Tout <ArrowRight size={13} />
                         </span>
                       </button>
-                      <Link to={profile(top[0])} state={state} className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-white/[0.03]">
+                      <Link to={profile(top[0])} state={state} className="relative flex items-center gap-4 px-5 py-3 transition-colors hover:bg-white/[0.03]">
                         <Portrait p={top[0]} size={60} glow />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-cond text-lg font-extrabold uppercase leading-tight">{top[0].player.name}</span>
@@ -192,7 +216,7 @@ export default function Rankings() {
                           <span className="font-cond text-[10px] font-bold uppercase tracking-widest text-chalk/40">{unit(c)}</span>
                         </span>
                       </Link>
-                      <ol className="border-t border-white/5 px-2 py-1.5">
+                      <ol className="relative border-t border-white/5 px-2 py-1.5">
                         {top.slice(1).map((p, k) => (
                           <li key={p.player.id}>
                             <Link to={profile(p)} state={state} className="relative flex items-center gap-3 overflow-hidden rounded-lg px-3 py-1.5 transition-colors hover:bg-white/5">
@@ -232,6 +256,13 @@ export default function Rankings() {
                     </button>
                   ))}
                 </div>
+              )}
+              {(cat === 'ovr' || mode === 'avg') && (
+                <p className="max-w-2xl text-xs leading-relaxed text-chalk/55">
+                  {cat === 'ovr'
+                    ? 'La note tient compte de tout le tournoi : chaque match est ramené à la même durée et pèse plus quand il est plus dur (finale de poule, demi-finale, finale), un seul gros match compte moins que la régularité sur plusieurs matchs.'
+                    : 'Minimum 2 matchs. Le chiffre affiché est la vraie moyenne ; l’ordre, lui, ramène chaque match à la même durée, donne plus de poids aux tours les plus durs et récompense la régularité sur plusieurs matchs.'}
+                </p>
               )}
             </div>
             <Ranking
@@ -281,6 +312,9 @@ function King({ list, edition, state, onAll }: { list: PlayerTotals[]; edition: 
     >
       <div aria-hidden className="rk-beam pointer-events-none absolute left-[8%] top-0 h-full w-[44%] md:left-[2%] md:w-[30%]" />
       <div aria-hidden className="grain pointer-events-none absolute inset-0" />
+      <span aria-hidden className="rk-ghost-hot pointer-events-none absolute -bottom-10 right-[-2%] font-display text-[15rem] leading-none md:-bottom-16 md:text-[26rem]">
+        {king.pts}
+      </span>
       <div className="relative grid items-center gap-6 p-6 md:grid-cols-[auto_1fr_auto] md:gap-10 md:p-10">
         <Link to={`/joueur/${king.player.id}?edition=${edition}`} state={state} className="group relative mx-auto block w-fit md:mx-0">
           <motion.span initial={{ y: -18, opacity: 0, rotate: -12 }} animate={{ y: 0, opacity: 1, rotate: -8 }} transition={{ delay: 0.5, duration: 0.8, ease: EASE }} className="absolute -top-7 left-1/2 z-10 -translate-x-1/2 text-amber drop-shadow-[0_6px_18px_rgba(255,122,31,0.6)]">
@@ -319,6 +353,7 @@ function King({ list, edition, state, onAll }: { list: PlayerTotals[]; edition: 
                 {i + 2}. {p.player.name.split(' ')[0]}
               </span>
               <span className="stat-num text-sm text-amber">{p.pts}</span>
+              <span className="font-cond text-[10px] font-bold text-chalk/40">−{king.pts - p.pts}</span>
             </Link>
           ))}
           <button onClick={onAll} className="ml-auto flex items-center gap-1 font-cond text-xs font-bold uppercase tracking-widest text-amber">
@@ -336,41 +371,51 @@ function Empty({ edition, next, onPrev, prevLabel, children }: { edition: number
   const cd = useCountdown(next);
   return (
     <>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }} className="rk-stage relative mt-8 overflow-hidden rounded-[2rem] p-6 ring-1 ring-white/10 md:p-10">
-        <div aria-hidden className="rk-beam pointer-events-none absolute right-[6%] top-0 h-full w-[40%]" />
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <Trophy className="text-amber" size={30} />
-            <h2 className="mt-3 font-display text-4xl leading-none md:text-6xl">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }} className="rk-stage relative mt-8 overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+        <div aria-hidden className="rk-beam pointer-events-none absolute right-[4%] top-0 h-full w-[44%] md:right-[6%] md:w-[34%]" />
+        <div aria-hidden className="grain pointer-events-none absolute inset-0" />
+        <div className="relative grid items-center gap-6 p-6 md:grid-cols-[1fr_auto] md:gap-10 md:p-10">
+          {/* le trône vide : la couronne attend son roi */}
+          <div aria-hidden className="relative mx-auto grid h-40 w-40 place-items-center md:order-2 md:h-64 md:w-64">
+            <span className="rk-throne-rays absolute inset-0 rounded-full" />
+            <span className="rk-throne-glow absolute inset-[14%] rounded-full" />
+            <Crown className="rk-throne-crown relative h-[46%] w-[46%] text-amber" strokeWidth={1.5} fill="rgba(247,168,35,0.28)" />
+            <span className="absolute bottom-[16%] font-cond text-[10px] font-extrabold uppercase tracking-[0.35em] text-amber/80">Libre</span>
+          </div>
+          <div className="md:order-1">
+            <div className="eyebrow">{editionLabel(edition)} · les trônes sont vides</div>
+            <h2 className="mt-3 font-display text-[2.6rem] leading-[0.92] md:text-7xl">
               Les classements s’ouvrent <span className="text-fire">au premier match</span>
             </h2>
-            <p className="mt-3 max-w-xl text-chalk/70">
+            <p className="mt-4 max-w-xl text-chalk/70">
               Points, rebonds, passes… chaque action saisie à la table de marque met les classements à jour en direct.
               {edition === EVENT.currentEdition && next ? ` Premier rendez-vous : ${fmtDay(next)} à ${fmtTime(next)}.` : ''}
             </p>
+            {cd && (
+              <div className="mt-6 flex gap-2 md:gap-3" role="timer" aria-label="Avant le premier match">
+                {(
+                  [
+                    ['jours', cd.d],
+                    ['heures', cd.h],
+                    ['min', cd.m],
+                    ['sec', cd.s],
+                  ] as const
+                ).map(([u, v]) => (
+                  <div key={u} className="flex flex-col items-center gap-1.5">
+                    <div className="rk-flip grid h-16 w-[3.6rem] place-items-center overflow-hidden rounded-xl md:h-20 md:w-[4.6rem]">
+                      <span className="stat-num text-4xl tabular-nums md:text-5xl">{String(v).padStart(2, '0')}</span>
+                    </div>
+                    <span className="font-cond text-[10px] font-bold uppercase tracking-widest text-chalk/45">{u}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             {onPrev && (
-              <button onClick={onPrev} className="btn btn-ghost mt-5">
-                Voir les classements de l’{prevLabel} <ArrowRight size={16} />
+              <button onClick={onPrev} className="btn btn-ghost mt-6 max-w-full whitespace-normal text-left">
+                Les classements de l’{prevLabel} <ArrowRight size={16} className="shrink-0" />
               </button>
             )}
           </div>
-          {cd && (
-            <div className="flex gap-2" aria-label="Avant le premier match">
-              {(
-                [
-                  ['j', cd.d],
-                  ['h', cd.h],
-                  ['min', cd.m],
-                  ['s', cd.s],
-                ] as const
-              ).map(([u, v]) => (
-                <div key={u} className="w-16 rounded-2xl bg-black/30 py-3 text-center ring-1 ring-white/10 md:w-20">
-                  <div className="stat-num text-4xl md:text-5xl">{String(v).padStart(2, '0')}</div>
-                  <div className="font-cond text-[10px] font-bold uppercase tracking-widest text-chalk/45">{u}</div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </motion.div>
       {children}

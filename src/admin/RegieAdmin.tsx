@@ -4,7 +4,7 @@ import type { Tournament } from '../data/types';
 import { EVENT } from '../config/event';
 import { editionTeamIds } from '../lib/edition';
 import { getLocal } from '../lib/device';
-import { REGIE_IDLE, REGIE_MODES, sendRegie, type RegieMode, type RegieState } from '../lib/regie';
+import { REGIE_IDLE, REGIE_MODES, sendRegie, useDunkFormat, type RegieMode, type RegieState } from '../lib/regie';
 import DunkRegie from './DunkRegie';
 import { live } from '../lib/essai';
 import { TeamLogo } from '../components/ui';
@@ -33,6 +33,7 @@ export default function RegieAdmin({ t }: { t: Tournament }) {
   const [stream, setStream] = useState(cur.stream ?? '');
   const teams = editionTeamIds(t, EVENT.currentEdition);
   const pickable = teams.length ? teams : [...t.teams.keys()];
+  const format = useDunkFormat();
 
   const send = async (state: Omit<RegieState, 'at'>) => {
     // le direct du concours suit chaque envoi (les téléphones le gardent)
@@ -77,6 +78,12 @@ export default function RegieAdmin({ t }: { t: Tournament }) {
             onScreen={() => void ((cur.mode !== 'dunk' || cur.champion) && send({ mode: 'dunk', ticker: ticker || undefined }))}
             champion={cur.mode === 'dunk' && !!cur.champion}
             onChampion={(on) => void send({ mode: 'dunk', champion: on || undefined, ticker: ticker || undefined })}
+            format={format}
+            onFormat={(f) => {
+              const { at: _at, ...rest } = cur;
+              void _at;
+              void send({ ...rest, dunk: f });
+            }}
           />
 
           {/* modes */}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { createPortal } from 'react-dom';
 import { Maximize2, Volume2, VolumeX, X } from 'lucide-react';
 import { EVENT } from '../config/event';
 
@@ -13,7 +14,7 @@ const CLIPS = [
   { src: '/teaser/teaser-1.mp4', poster: '/teaser/teaser-1.webp', label: 'La bande-annonce' },
   { src: '/teaser/teaser-2.mp4', poster: '/teaser/teaser-2.webp', label: 'On est de retour' },
 ];
-const AFFICHE_ALT =
+export const AFFICHE_ALT =
   'Affiche officielle : qualifications les 12 et 13 décembre de 10 h à 21 h, grande finale le 19 décembre de 15 h à 21 h, au Terrain Omega Sport, centre-ville, en face du Zanzi.';
 
 function Clip({ src, poster, label, active, onSound }: { src: string; poster: string; label: string; active: boolean; onSound: () => void }) {
@@ -74,14 +75,21 @@ function Clip({ src, poster, label, active, onSound }: { src: string; poster: st
   );
 }
 
-export default function Teaser({ title = true }: { title?: boolean }) {
+/** affiche=false : l'affiche est déjà en ouverture de la page (accueil), on ne montre que les deux vidéos. */
+export default function Teaser({ title = true, affiche = true }: { title?: boolean; affiche?: boolean }) {
   const [sound, setSound] = useState<number | null>(null); // un seul clip a le son à la fois
   const [zoom, setZoom] = useState(false);
   useEffect(() => {
     if (!zoom) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && setZoom(false);
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    // la page ne défile pas derrière l'affiche ouverte
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', k);
+      document.body.style.overflow = before;
+    };
   }, [zoom]);
   return (
     <div>
@@ -99,7 +107,7 @@ export default function Teaser({ title = true }: { title?: boolean }) {
         </div>
       )}
       {/* téléphone : on fait défiler comme des stories ; ordinateur : les trois côte à côte */}
-      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-[1fr_1fr_1.55fr] md:items-center md:gap-5 md:overflow-visible md:px-0">
+      <div className={`no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:items-center md:gap-5 md:overflow-visible md:px-0 ${affiche ? 'md:grid-cols-[1fr_1fr_1.55fr]' : 'md:max-w-3xl md:grid-cols-2'}`}>
         {CLIPS.map((c, i) => (
           <motion.div
             key={c.src}
@@ -112,6 +120,7 @@ export default function Teaser({ title = true }: { title?: boolean }) {
             <Clip {...c} active={sound === i} onSound={() => setSound((s) => (s === i ? null : i))} />
           </motion.div>
         ))}
+        {affiche && (
         <motion.button
           onClick={() => setZoom(true)}
           initial={{ opacity: 0, y: 30, rotate: 0 }}
@@ -124,26 +133,31 @@ export default function Teaser({ title = true }: { title?: boolean }) {
           <img src="/teaser/affiche-540.webp" srcSet="/teaser/affiche-540.webp 540w, /teaser/affiche.webp 1080w" sizes="(min-width: 768px) 40vw, 86vw" alt={AFFICHE_ALT} loading="lazy" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
           <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 font-cond text-[11px] font-bold uppercase tracking-[0.2em] text-chalk ring-1 ring-white/20 backdrop-blur">L’affiche · agrandir</span>
         </motion.button>
-      </div>
-      <AnimatePresence>
-        {zoom && (
-          <motion.div
-            className="fixed inset-0 z-[80] grid place-items-center bg-black/85 p-4 backdrop-blur"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setZoom(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label="L’affiche du tournoi"
-          >
-            <motion.img src="/teaser/affiche.webp" alt={AFFICHE_ALT} initial={{ scale: 0.92 }} animate={{ scale: 1 }} exit={{ scale: 0.95 }} className="max-h-[88vh] w-auto max-w-full rounded-2xl" />
-            <button onClick={() => setZoom(false)} aria-label="Fermer" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-chalk ring-1 ring-white/20">
-              <X size={20} />
-            </button>
-          </motion.div>
         )}
-      </AnimatePresence>
+      </div>
+      {/* l'affiche en grand, à la racine de la page : au-dessus du menu et de tout le reste */}
+      {createPortal(
+        <AnimatePresence>
+          {zoom && (
+            <motion.div
+              className="fixed inset-0 z-[200] grid place-items-center bg-black/90 p-4 backdrop-blur"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setZoom(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="L’affiche du tournoi"
+            >
+              <motion.img src="/teaser/affiche.webp" alt={AFFICHE_ALT} initial={{ scale: 0.92 }} animate={{ scale: 1 }} exit={{ scale: 0.95 }} className="max-h-[88vh] w-auto max-w-full rounded-2xl" />
+              <button onClick={() => setZoom(false)} aria-label="Fermer" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-chalk ring-1 ring-white/20">
+                <X size={20} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }

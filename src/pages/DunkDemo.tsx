@@ -78,7 +78,7 @@ export default function DunkDemo() {
                 <div className="flex items-center gap-[1em]">
                   <img src="/brand/logo-badge.webp" alt="" className="h-[4.2em] w-[4.2em] rounded-full bg-white object-contain ring-[0.2em] ring-amber/60" />
                   <div className="font-display text-[2.6em] leading-none tracking-wide">
-                    HOOPS <span className="text-flame">BATTLE</span>
+                    HOOPS <span className="text-battle">BATTLE</span>
                     <div className="mt-[0.15em] font-cond text-[0.42em] font-bold tracking-[0.35em] text-amber">SLAM DUNK CONTEST · {EVENT.city.toUpperCase()}</div>
                   </div>
                 </div>

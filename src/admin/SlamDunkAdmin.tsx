@@ -4,6 +4,7 @@ import type { Tournament } from '../data/types';
 import { getLocal } from '../lib/device';
 import { REGIE_IDLE, sendRegie, useRegie, type RegieState } from '../lib/regie';
 import { parseYouTube } from '../lib/stream';
+import { formatOf } from '../lib/dunk';
 import DunkRegie from './DunkRegie';
 import { Card, Field, Head, Help, inputCls, useToast } from './ui';
 import { ADMIN_PATH } from '../config/acces';
@@ -31,7 +32,7 @@ export default function SlamDunkAdmin({ t }: { t: Tournament }) {
     <div className="max-w-5xl">
       {toast.node}
       <Head eyebrow="Slam dunk" title="Le concours, pas à pas">
-        Quatre boutons dans l’ordre : annoncer le dunkeur, ouvrir le vote du public, saisir les notes des 4 juges, révéler. Les téléphones (page Slam dunk) suivent chaque étape en direct.
+        Les boutons dans l’ordre : annoncer le dunkeur, ouvrir le vote du public, saisir les notes des juges, révéler le résultat. Les téléphones (page Slam dunk) suivent chaque étape en direct. Le format (nombre de juges, tours, vote du public) se modifie dans la régie, entre deux passages.
       </Head>
 
       <div className="space-y-5">
@@ -41,6 +42,8 @@ export default function SlamDunkAdmin({ t }: { t: Tournament }) {
           onScreen={() => void ((cur.mode !== 'dunk' || cur.champion) && send({ mode: 'dunk', champion: undefined }))}
           champion={cur.mode === 'dunk' && !!cur.champion}
           onChampion={(on) => void send({ mode: 'dunk', champion: on || undefined })}
+          format={formatOf(cur.dunk)}
+          onFormat={(f) => void send({ dunk: f }, 'Format enregistré : les téléphones l’affichent.')}
         />
 
         <Card className="space-y-3">

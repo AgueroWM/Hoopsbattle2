@@ -44,7 +44,7 @@ export default function Overlay() {
         <div className="absolute right-[48px] top-[40px] flex items-center gap-3 rounded-full bg-ink/70 py-2 pl-2 pr-5 ring-1 ring-white/10 backdrop-blur">
           <img src="/brand/logo-badge.webp" alt="" className="h-11 w-11 rounded-full bg-white object-contain" />
           <span className="font-display text-[26px] leading-none tracking-wide">
-            HOOPS <span className="text-flame">BATTLE</span>
+            HOOPS <span className="text-battle">BATTLE</span>
             <span className="ml-2 font-cond text-[15px] font-bold tracking-[0.25em] text-amber">ÉD. {EVENT.editions[EVENT.currentEdition].roman}</span>
           </span>
           {demo && <span className="ml-2 rounded bg-amber px-2 py-0.5 font-cond text-xs font-extrabold text-ink">DÉMO</span>}

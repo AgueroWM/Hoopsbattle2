@@ -14,6 +14,7 @@
     "test:sql:nouveau": "node supabase/test-nouveau-projet.mjs",
     "test:scenarios": "node supabase/test-scenarios-tournoi.mjs",
     "test:sql:connexions": "node supabase/test-deux-connexions.mjs",
+    "test:codes": "node supabase/test-codes-acces.mjs",
     "test:remise": "node supabase/test-remise-a-zero.mjs"
   },
   "dependencies": {

@@ -85,7 +85,7 @@ export function DunkAlert() {
               <div className="relative mt-4">
                 {v.mine === null ? (
                   <>
-                    <div className="mb-2 font-display text-2xl leading-none">Tu es le 5e juge : ta note ?</div>
+                    <div className="mb-2 font-display text-2xl leading-none">Toi aussi, tu es juge : ta note ?</div>
                     <VotePad onVote={(n) => void voteHere(n)} sending={v.sending} compact />
                     {v.err && <p className="mt-2 text-sm text-flame-hot">{v.err}</p>}
                   </>

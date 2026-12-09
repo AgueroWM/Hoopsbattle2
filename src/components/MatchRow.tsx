@@ -18,7 +18,7 @@ export function MatchRow({ t, m, compact = false }: { t: Tournament; m: Match; c
     </div>
   );
   return (
-    <Link state={location.pathname === '/matchs' ? { matchesSearch: location.search } : undefined} to={m.status === 'live' ? `/live/${m.id}` : `/match/${m.id}`} className={`@container group panel block min-w-0 transition-colors hover:bg-white/[0.07] ${compact ? 'p-3' : 'p-4 md:p-5'} ${m.status === 'live' ? 'ring-1 ring-flame/60' : ''}`}>
+    <Link state={location.pathname === '/matchs' ? { matchesSearch: location.search } : undefined} to={m.status === 'live' ? `/live/${m.id}` : `/match/${m.id}`} className={`@container group panel block min-w-0 transition-colors hover:bg-white/[0.07] ${compact ? 'p-3' : 'p-4 md:p-5'} ${m.status === 'live' ? 'hb-ring hb-ring-fast ring-1 ring-flame/60' : ''}`}>
       <div className="grid gap-2 @min-[32rem]:flex @min-[32rem]:items-center @min-[32rem]:gap-3">
         {side(a, m.scoreA, w !== null && w === m.teamA)}
         <div className="order-first flex shrink-0 items-center gap-2 @min-[32rem]:order-none @min-[32rem]:w-20 @min-[32rem]:flex-col @min-[32rem]:gap-0">

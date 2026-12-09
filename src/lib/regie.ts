@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { live } from './essai';
 import { getLocal, setLocal } from './device';
+import { formatOf, type DunkFormat } from './dunk';
 
 /* ------------------------------------------------------------------
    Régie de l'écran géant : l'admin choisit ce que montre /ecran.
@@ -23,6 +24,8 @@ export interface RegieState {
   ticker?: string;
   /** le direct YouTube du concours (identifiant), proposé sur les téléphones (/slam-dunk) */
   stream?: string;
+  /** le format du concours de dunk (juges, tours, vote du public) : les téléphones s'y adaptent */
+  dunk?: DunkFormat;
   at: number;
 }
 
@@ -44,8 +47,17 @@ export const REGIE_MODES: { id: RegieMode; label: string; help: string }[] = [
 let bc: BroadcastChannel | null = null;
 const channel = () => (bc ??= typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CH) : null);
 
+/** Le format du concours actuellement partagé (un envoi qui ne le précise pas le garde). */
+async function sharedDunk(): Promise<DunkFormat | undefined> {
+  const local = getLocal<RegieState>(KEY, REGIE_IDLE).dunk;
+  if (!live() || !supabase) return local;
+  const { data } = await supabase.from('screen_state').select('state').eq('id', 1).maybeSingle();
+  return (data?.state as RegieState | undefined)?.dunk ?? local;
+}
+
 export async function sendRegie(state: Omit<RegieState, 'at'>): Promise<{ ok: boolean; error?: string }> {
-  const s: RegieState = { ...state, at: Date.now() };
+  const keep = 'dunk' in state ? {} : { dunk: await sharedDunk().catch(() => undefined) };
+  const s: RegieState = { ...keep, ...state, at: Date.now() };
   setLocal(KEY, s);
   channel()?.postMessage(s);
   if (live() && supabase) {
@@ -86,3 +98,6 @@ export function useRegie(): RegieState {
   }, []);
   return s;
 }
+
+/** Le format du concours de dunk, tel que réglé par la régie (sinon le format par défaut). */
+export const useDunkFormat = (): DunkFormat => formatOf(useRegie().dunk);

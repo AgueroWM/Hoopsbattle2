@@ -45,7 +45,7 @@ export function TopNav() {
           {/* logo entier, fond transparent : rien n'est rogné */}
           <img src="/brand/logo-hb.webp" alt="" width={400} height={303} className="h-10 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:rotate-[-6deg] md:h-12" />
           <span className="font-display text-xl tracking-wide md:text-2xl">
-            HOOPS <span className="text-flame">BATTLE</span>
+            HOOPS <span className="text-battle">BATTLE</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
@@ -70,7 +70,7 @@ export function TopNav() {
         </nav>
         <div className="flex items-center gap-2 lg:gap-4">
           {live ? (
-            <Link to="/live" className="btn btn-primary !px-4 !py-2 text-sm"><span className="live-dot !bg-white" /> En direct</Link>
+            <Link to="/live" className="hb-ring hb-ring-fast btn btn-primary !px-4 !py-2 text-sm"><span className="live-dot !bg-white" /> En direct</Link>
           ) : (
             <span className="hidden font-cond text-sm font-bold uppercase tracking-widest text-chalk/75 lg:inline">{EVENT.editions[EVENT.currentEdition].label}</span>
           )}
@@ -94,10 +94,14 @@ export function MobileDock() {
             <NavLink key={l.to} to={l.to} end={l.to === '/'} className="flex flex-1 justify-center">
               {({ isActive }) =>
                 center ? (
-                  <span className={`-mt-7 grid h-16 w-16 place-items-center rounded-full ${live ? 'bg-gradient-to-br from-flame to-[#ff5a3d] shadow-[0_10px_30px_-5px_rgba(238,79,20,0.8)]' : 'bg-gradient-to-br from-amber to-[#ff8a1f] shadow-[0_10px_30px_-8px_rgba(247,168,35,0.8)]'} ring-4 ring-ink`}>
-                    <span className="flex flex-col items-center text-ink">
-                      <Radio size={20} className={live ? 'text-white' : ''} />
-                      <span className={`font-cond text-[10px] font-extrabold uppercase tracking-wider ${live ? 'text-white' : ''}`}>Live</span>
+                  <span className={`relative -mt-7 grid h-16 w-16 place-items-center rounded-full ${live ? 'is-live bg-gradient-to-br from-flame to-[#ff5a3d] shadow-[0_10px_30px_-5px_rgba(238,79,20,0.8)]' : 'bg-gradient-to-br from-amber to-[#ff8a1f] shadow-[0_10px_30px_-8px_rgba(247,168,35,0.8)]'} ring-4 ring-ink`}>
+                    {/* le bouton « émet » : des ondes partent du cercle, plus vite pendant un match en direct */}
+                    <span className="hb-wave" aria-hidden />
+                    {live && <span className="hb-wave" aria-hidden />}
+                    <span className="hb-gloss" aria-hidden />
+                    <span className={`relative flex flex-col items-center ${live ? 'text-white' : 'text-ink'}`}>
+                      <Antenna />
+                      <span className="font-cond text-[10px] font-extrabold uppercase tracking-wider">Live</span>
                     </span>
                   </span>
                 ) : (
@@ -124,7 +128,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
         <div>
           <div className="font-display text-4xl">
-            HOOPS <span className="text-flame">BATTLE</span>
+            HOOPS <span className="text-battle">BATTLE</span>
           </div>
           <p className="mt-3 max-w-sm text-sm text-muted">
             {EVENT.tagline}. Le tournoi de basket de {EVENT.city}, ses stats officielles et ses cartes joueurs.
@@ -143,6 +147,9 @@ export function Footer() {
           ))}
           <Link to="/edition-2" className="text-amber/80 hover:text-amber">
             Hommage Édition II
+          </Link>
+          <Link to="/edition-1" className="text-amber/80 hover:text-amber">
+            Archive Édition I
           </Link>
         </div>
         <div className="text-sm text-muted">
@@ -163,5 +170,16 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** L'antenne du bouton Live : un point et deux ondes de chaque côté, qui s'allument l'une après l'autre. */
+function Antenna() {
+  return (
+    <svg viewBox="0 0 32 20" width={30} height={19} fill="none" stroke="currentColor" strokeWidth={2.3} strokeLinecap="round" aria-hidden>
+      <circle className="hb-sig-dot" cx="16" cy="10" r="2.7" fill="currentColor" stroke="none" />
+      <path className="hb-sig-1" d="M11.47 5.47A6.4 6.4 0 0 0 11.47 14.53M20.53 5.47A6.4 6.4 0 0 1 20.53 14.53" />
+      <path className="hb-sig-2" d="M8.58 2.58A10.5 10.5 0 0 0 8.58 17.42M23.42 2.58A10.5 10.5 0 0 1 23.42 17.42" />
+    </svg>
   );
 }

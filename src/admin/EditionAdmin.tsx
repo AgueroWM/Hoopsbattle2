@@ -80,7 +80,7 @@ export default function EditionAdmin({ t }: { t: Tournament }) {
             <div className="relative bg-[radial-gradient(ellipse_at_0%_0%,rgba(238,79,20,0.25),transparent_60%)] p-5">
               <div className="eyebrow">{EVENT.city} · {preview.label}</div>
               <div className="mt-1 font-display text-5xl leading-[0.85]">
-                HOOPS <span className="text-flame">BATTLE</span>
+                HOOPS <span className="text-battle">BATTLE</span>
               </div>
               <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
                 <CalendarDays size={18} className="text-amber" />

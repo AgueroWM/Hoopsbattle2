@@ -15,6 +15,7 @@ import { BigPlayBanner, FoulPips, QrCode, ReactionRain } from '../components/Bro
 import { Avatar, TeamLogo } from '../components/ui';
 import { TeamReveal } from '../components/TeamReveal';
 import { useRegie, type RegieState } from '../lib/regie';
+import { formatOf } from '../lib/dunk';
 import DunkScreen from '../components/DunkScreen';
 import PhotoScreen from '../components/PhotoScreen';
 
@@ -85,7 +86,7 @@ export default function Ecran() {
         <div className="flex items-center gap-[1em]">
           <img src="/brand/logo-badge.webp" alt="" className="h-[4.2em] w-[4.2em] rounded-full bg-white object-contain ring-[0.2em] ring-amber/60" />
           <div className="font-display text-[2.6em] leading-none tracking-wide">
-            HOOPS <span className="text-flame">BATTLE</span>
+            HOOPS <span className="text-battle">BATTLE</span>
             <div className="mt-[0.15em] font-cond text-[0.42em] font-bold tracking-[0.35em] text-amber">
               {edition(tt, EVENT.currentEdition).label.toUpperCase()} · {EVENT.city.toUpperCase()}
             </div>
@@ -143,7 +144,7 @@ export default function Ecran() {
 /* ---------------- RÉGIE : ce que l'organisation impose depuis /admin ---------------- */
 function RegieScreen({ t, s, noise }: { t: Tournament; s: RegieState; noise: number }) {
   const team = s.teamId ? t.teams.get(s.teamId) : null;
-  if (s.mode === 'dunk') return <DunkScreen t={t} champion={!!s.champion} />;
+  if (s.mode === 'dunk') return <DunkScreen t={t} champion={!!s.champion} format={formatOf(s.dunk)} />;
   if (s.mode === 'photos') return <PhotoScreen />;
   if (s.mode === 'team' && team) return <TeamReveal team={team} label={s.title || 'Nouvelle équipe · Édition III'} sub={s.sub} />;
   if (s.mode === 'message')
@@ -433,7 +434,7 @@ function IdleScreen({ t }: { t: Tournament }) {
         <div className="mt-[0.3em] font-display text-[13em] leading-[0.85]">
           HOOPS
           <br />
-          <span className="text-flame">BATTLE</span>
+          <span className="text-battle">BATTLE</span>
         </div>
         <div className="mt-[0.8em] font-display text-[3.4em] text-chalk/80">
           {ed.label} · {ed.dates}

@@ -16,6 +16,13 @@ export interface PlayerTotals {
   avg: Record<StatKey, number>;
   /** "impact" par match, base de la note OVR */
   impact: number;
+  /** moyennes « justes » pour comparer : chaque match ramené à la même durée et pondéré par sa difficulté,
+   *  puis tiré vers la moyenne générale tant qu'il y a peu de matchs (voir `ajuster`) */
+  adj: Record<StatKey, number>;
+  /** même chose pour l'impact (base de la note OVR) */
+  adjImpact: number;
+  /** régularité de 0 à 1 (1 = même niveau à chaque match ; 0,5 = inconnue avec un seul match) */
+  regularity: number;
   best: { line: StatLine; match: Match } | null;
   lines: StatLine[];
 }
@@ -34,6 +41,53 @@ export const STAT_LABEL: Record<StatKey, { short: string; long: string; one: str
 
 const impactOf = (l: Pick<StatLine, 'pts' | 'reb' | 'ast' | 'stl' | 'blk' | 'fouls'>) =>
   l.pts + 1.1 * l.reb + 1.5 * l.ast + 2 * l.stl + 2 * l.blk - 0.6 * l.fouls;
+
+/* ------------------------------------------------------------------
+   Comparer juste : un match isolé ne vaut pas quatre matchs réguliers, et un match de phase finale
+   (plus dur, et deux fois plus long : 4 périodes au lieu de 2) ne se compare pas à un premier tour.
+------------------------------------------------------------------- */
+
+/** Difficulté d'un tour : plus on avance, plus l'adversaire est fort. Tour inconnu (archives) : 1. */
+export function roundWeight(round: string | null | undefined): number {
+  const r = (round ?? '').toLowerCase();
+  if (r.startsWith('finale de poule')) return 1.1;
+  if (r.includes('quart')) return 1.15;
+  if (r.includes('demi')) return 1.2;
+  if (r.includes('finale')) return 1.3;
+  return 1;
+}
+
+/** Poids d'une ligne de stats : difficulté du tour × durée ramenée à un match de 2 périodes. */
+export const lineWeight = (m: Pick<Match, 'round' | 'regulationPeriods'>) => roundWeight(m.round) * (2 / Math.max(1, m.regulationPeriods ?? 2));
+
+/** Combien de « matchs moyens » on ajoute à chaque joueur : avec 1 match, la moyenne générale pèse encore beaucoup ;
+ *  avec 4 matchs, c'est surtout son propre niveau qui compte. */
+const PRIOR_GAMES = 2;
+
+const AVG_KEYS: StatKey[] = ['pts', 'reb', 'ast', 'stl', 'blk', 'fouls', 'ftm', 'fg2m', 'fg3m'];
+
+function ajuster(out: PlayerTotals[], matchById: Map<number, Match>) {
+  const w = (l: StatLine) => {
+    const m = matchById.get(l.matchId);
+    return m ? lineWeight(m) : 1;
+  };
+  const all = out.flatMap((p) => p.lines);
+  const n = Math.max(1, all.length);
+  const mean = Object.fromEntries(AVG_KEYS.map((k) => [k, all.reduce((a, l) => a + w(l) * l[k], 0) / n])) as Record<StatKey, number>;
+  const meanImpact = all.reduce((a, l) => a + w(l) * impactOf(l), 0) / n;
+  for (const p of out) {
+    const gp = p.lines.length;
+    p.adj = Object.fromEntries(AVG_KEYS.map((k) => [k, (p.lines.reduce((a, l) => a + w(l) * l[k], 0) + PRIOR_GAMES * mean[k]) / (gp + PRIOR_GAMES)])) as Record<StatKey, number>;
+    const per = p.lines.map((l) => w(l) * impactOf(l));
+    p.adjImpact = (per.reduce((a, v) => a + v, 0) + PRIOR_GAMES * meanImpact) / (gp + PRIOR_GAMES);
+    if (gp < 2) p.regularity = 0.5;
+    else {
+      const avg = per.reduce((a, v) => a + v, 0) / gp;
+      const sd = Math.sqrt(per.reduce((a, v) => a + (v - avg) ** 2, 0) / gp);
+      p.regularity = avg > 0 ? Math.max(0, Math.min(1, 1 - sd / avg)) : 0;
+    }
+  }
+}
 
 export function matchesOf(t: Tournament, editionId?: number) {
   return editionId ? t.matches.filter((m) => m.editionId === editionId) : t.matches;
@@ -67,8 +121,9 @@ export function playerTotals(t: Tournament, editionId?: number): PlayerTotals[] 
       if (!best || impactOf(l) > impactOf(best.line)) best = { line: l, match: matchById.get(l.matchId)! };
     }
     const lastTeamId = [...lines].sort((a, b) => +new Date(matchById.get(b.matchId)!.start) - +new Date(matchById.get(a.matchId)!.start))[0]?.teamId ?? player.teamId;
-    out.push({ player, team: t.teams.get(lastTeamId ?? player.teamId ?? -1) ?? null, gp, ...tot, avg, impact: gp ? impactOf(tot) / gp : 0, best, lines });
+    out.push({ player, team: t.teams.get(lastTeamId ?? player.teamId ?? -1) ?? null, gp, ...tot, avg, impact: gp ? impactOf(tot) / gp : 0, adj: avg, adjImpact: 0, regularity: 0.5, best, lines });
   }
+  ajuster(out, matchById);
   return out;
 }
 
@@ -84,25 +139,26 @@ function scale(value: number, max: number) {
   return Math.round(58 + 41 * Math.pow(r, 0.75));
 }
 
+/** La note OVR : l'impact « juste » (même durée, difficulté du tour, peu de matchs → tiré vers la moyenne),
+ *  avec un bonus de régularité (jusqu'à 10 %). Les sous-notes suivent les mêmes moyennes justes. */
 export function ratingsFor(all: PlayerTotals[]): Map<number, Ratings> {
   const eligible = all.filter((p) => p.gp > 0);
-  // les joueurs avec 1 seul match sont légèrement pondérés pour éviter les notes gonflées
-  const weight = (p: PlayerTotals) => Math.min(1, 0.72 + 0.14 * p.gp);
+  const base = (p: PlayerTotals) => p.adjImpact * (0.88 + 0.12 * p.regularity);
   const max = {
-    impact: Math.max(...eligible.map((p) => p.impact * weight(p)), 1),
-    sco: Math.max(...eligible.map((p) => p.avg.pts), 1),
-    reb: Math.max(...eligible.map((p) => p.avg.reb), 1),
-    pla: Math.max(...eligible.map((p) => p.avg.ast), 1),
-    def: Math.max(...eligible.map((p) => p.avg.stl + p.avg.blk), 1),
+    impact: Math.max(...eligible.map(base), 1),
+    sco: Math.max(...eligible.map((p) => p.adj.pts), 1),
+    reb: Math.max(...eligible.map((p) => p.adj.reb), 1),
+    pla: Math.max(...eligible.map((p) => p.adj.ast), 1),
+    def: Math.max(...eligible.map((p) => p.adj.stl + p.adj.blk), 1),
   };
   const map = new Map<number, Ratings>();
   for (const p of eligible) {
     const r = {
-      ovr: scale(p.impact * weight(p), max.impact),
-      sco: scale(p.avg.pts, max.sco),
-      reb: scale(p.avg.reb, max.reb),
-      pla: scale(p.avg.ast, max.pla),
-      def: scale(p.avg.stl + p.avg.blk, max.def),
+      ovr: scale(base(p), max.impact),
+      sco: scale(p.adj.pts, max.sco),
+      reb: scale(p.adj.reb, max.reb),
+      pla: scale(p.adj.ast, max.pla),
+      def: scale(p.adj.stl + p.adj.blk, max.def),
     };
     map.set(p.player.id, { ...r, archetype: archetype(p, r) });
   }
@@ -129,7 +185,7 @@ function archetype(p: PlayerTotals, r: Omit<Ratings, 'archetype'>): string {
 export function leaders(all: PlayerTotals[], key: StatKey, mode: 'total' | 'avg' = 'total', minGp = 1) {
   return all
     .filter((p) => p.gp >= minGp && p[key] > 0)
-    .sort((a, b) => (mode === 'avg' ? b.avg[key] - a.avg[key] : b[key] - a[key]) || b.avg[key] - a.avg[key]);
+    .sort((a, b) => (mode === 'avg' ? b.adj[key] - a.adj[key] || b.gp - a.gp : b[key] - a[key] || b.avg[key] - a.avg[key]));
 }
 
 export function rankOf(all: PlayerTotals[], key: StatKey, playerId: number, mode: 'total' | 'avg' = 'total') {

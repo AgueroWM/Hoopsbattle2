@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import { Eye, ImagePlus, Pencil, Plus, RotateCcw, Sparkles, Tv, X } from 'lucide-react';
+import { Eye, ImagePlus, Pencil, Plus, RotateCcw, Sparkles, X } from 'lucide-react';
 import type { Team, Tournament } from '../data/types';
 import { EVENT } from '../config/event';
 import { editionTeamIds } from '../lib/edition';
 import { teamCode } from '../data/source';
 import { useTournament } from '../data/store';
-import { sendRegie } from '../lib/regie';
 import { TeamLogo } from '../components/ui';
 import { TeamReveal } from '../components/TeamReveal';
 import { saveTeam, setAnnounced, uploadImage } from './api';
@@ -73,7 +72,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
           </button>
         }
       >
-        Une équipe <b className="text-chalk">annoncée</b> apparaît aussitôt sur l’accueil et la page Équipes. Tu peux l’annoncer en grand sur l’écran géant, et en story Instagram le même jour.
+        Une équipe <b className="text-chalk">annoncée</b> apparaît aussitôt sur l’accueil et la page Équipes. L’aperçu de sa fiche peut servir de visuel pour une story Instagram le même jour.
       </Head>
 
       {/* équipes annoncées */}
@@ -103,15 +102,6 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    <button
-                      onClick={async () => {
-                        const r = await sendRegie({ mode: 'team', teamId: id, title: `Nouvelle équipe · ${EVENT.editions[ED].label}` });
-                        toast.show(r.ok ? 'Révélation envoyée à l’écran géant' : r.error || 'Échec', r.ok);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-flame/15 px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider text-flame-hot ring-1 ring-flame/30 hover:bg-flame/25"
-                    >
-                      <Tv size={13} /> Révéler sur l’écran
-                    </button>
                     <button onClick={() => edit(tm)} className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider text-chalk/70 ring-1 ring-white/10 hover:bg-white/10">
                       <Pencil size={13} /> Modifier
                     </button>
@@ -193,7 +183,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
           <Card className="self-start overflow-hidden !p-0">
             <div className="flex items-center justify-between border-b border-white/5 px-5 py-3">
               <span className="font-cond text-xs font-bold uppercase tracking-[0.2em] text-chalk/45">
-                <Eye size={13} className="mr-1.5 inline" /> Aperçu · la révélation sur l’écran géant
+                <Eye size={13} className="mr-1.5 inline" /> Aperçu · visuel de l’équipe (story)
               </span>
               <button onClick={() => setPreviewKey((k) => k + 1)} className="inline-flex items-center gap-1 font-cond text-xs font-bold uppercase tracking-wider text-amber">
                 <RotateCcw size={13} /> Rejouer
@@ -229,7 +219,7 @@ export default function TeamsAdmin({ t }: { t: Tournament }) {
 
       <div className="mt-5">
         <Help title="Idée d’annonce">
-          <p>Annonce une équipe par jour pendant deux semaines : à chaque fois, clique « Révéler sur l’écran » pendant un live, ou fais une capture de l’aperçu pour la story Instagram. Le site se met à jour au même moment.</p>
+          <p>Annonce une équipe par jour : publie-la ici, puis fais une capture de l’aperçu pour la story Instagram. Le site se met à jour au même moment.</p>
         </Help>
       </div>
     </div>

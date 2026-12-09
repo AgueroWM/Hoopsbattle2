@@ -12,6 +12,7 @@ import HoloCard from '../components/HoloCard';
 import ShareSheet from '../components/ShareSheet';
 import { renderMatchCard } from '../lib/share';
 import { fmtDay, fmtShortDay } from '../lib/format';
+import { EditionsStrip } from '../components/EditionsStrip';
 import { on } from '../config/features';
 
 const RECORD_TITLE: Partial<Record<StatKey, string>> = {
@@ -68,7 +69,7 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
             <span className="text-fire">ovation</span>
           </motion.h1>
           <motion.p className="mt-6 max-w-xl text-lg text-chalk/75 md:text-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-            Avant d’écrire l’Édition III, on se lève pour ceux qui ont écrit la première. {nums.teams} équipes, {nums.players} joueurs, {nums.points.toLocaleString('fr-FR')} points.
+            Avant d’écrire l’Édition III, on se lève pour ceux qui ont écrit l’Édition II. {nums.teams} équipes, {nums.players} joueurs, {nums.points.toLocaleString('fr-FR')} points.
             Voici leur histoire.
           </motion.p>
         </div>
@@ -344,7 +345,10 @@ export default function Hommage({ editionId = EVENT.currentEdition - 1 }: { edit
             </Reveal>
           ))}
         </div>
-        <div className="mt-16 flex justify-center">
+        <div className="mt-20">
+          <EditionsStrip current={2} />
+        </div>
+        <div className="mt-12 flex justify-center">
           <Link to="/" className="btn btn-primary">
             Place à l’Édition III <ArrowRight size={18} />
           </Link>

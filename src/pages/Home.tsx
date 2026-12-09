@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { motion, useInView, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, CalendarDays, MapPin, Play, Radio, MonitorPlay, Trophy, Tv, type LucideIcon } from 'lucide-react';
 import { useTournament } from '../data/store';
 import { EVENT } from '../config/event';
@@ -10,13 +10,14 @@ import { Avatar, LiveBadge, Reveal, TeamLogo } from '../components/ui';
 import { ActionMosaic, Chapter } from '../components/Story';
 import { ScoreBug } from '../components/Broadcast';
 import HoloCard from '../components/HoloCard';
-import { fmtDay, fmtTime } from '../lib/format';
+import { fmtDay, fmtShortDay, fmtTime } from '../lib/format';
 import type { Match } from '../data/types';
 import { MatchRow } from '../components/MatchRow';
 import { useCountdown } from '../lib/hooks';
 import { IntroTitle } from '../intros/IntroTitle';
 import { INTRO_DONE, introWillShow } from '../components/Intro';
 import HeroBall from '../components/HeroBall';
+import HeroAffiche from '../components/HeroAffiche';
 import Teaser from '../components/Teaser';
 import { FeedStrip } from '../components/FeedStrip';
 import { on } from '../config/features';
@@ -57,9 +58,39 @@ export default function Home() {
   const records = useMemo(() => singleGameRecords(tt, PREV, ['pts', 'fg3m']), [tt, PREV]);
   const ptsRecord = records.find((r) => r.key === 'pts');
 
+  const cta = (
+    <div className="flex flex-wrap justify-center gap-2">
+      {live ? (
+        <Link to={`/live/${live.id}`} className="btn btn-primary btn-shine"><Radio size={17} /> Suivre le match</Link>
+      ) : upcoming.length ? (
+        <Link to="/matchs" className="btn btn-primary btn-shine"><CalendarDays size={17} /> Programme</Link>
+      ) : latest ? (
+        <Link to={`/match/${latest.id}`} className="btn btn-primary btn-shine">Dernier résultat</Link>
+      ) : (
+        <a href="#tournoi" className="btn btn-primary btn-shine">Infos du tournoi</a>
+      )}
+      <Link to="/joueurs" className="btn btn-ghost backdrop-blur">Joueurs</Link>
+    </div>
+  );
+
   return (
     <div className="overflow-x-clip">
-      {/* ============ HERO : la suite directe du film d'intro (même image, même titre) ============ */}
+      {/* ============ HERO : l'affiche officielle, animée (ou, option coupée, la suite directe du film d'intro) ============ */}
+      {on('heroAffiche') ? (
+        <HeroAffiche
+          ready={filmDone}
+          actions={
+            <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
+              {live ? (
+                <Link to={`/live/${live.id}`} className="btn btn-shine bg-[#0b1636] text-white shadow-[0_12px_30px_-10px_rgba(11,22,54,0.9)] hover:bg-[#13214a]"><Radio size={17} /> Suivre le match</Link>
+              ) : (
+                <Link to="/matchs" className="btn btn-shine bg-[#0b1636] text-white shadow-[0_12px_30px_-10px_rgba(11,22,54,0.9)] hover:bg-[#13214a]"><CalendarDays size={17} /> Le programme</Link>
+              )}
+              <Link to="/joueurs" className="btn bg-white text-[#0b1636] shadow-[0_12px_30px_-12px_rgba(90,30,0,0.6)] hover:bg-[#fff4e0]">Les joueurs</Link>
+            </div>
+          }
+        />
+      ) : (
       <section ref={heroRef} className="@container relative h-[100svh] min-h-[560px] overflow-hidden bg-[#04060f]">
         <motion.div className="absolute inset-0" style={{ y: bgY }}>
           <div className={`absolute inset-0 origin-[50%_72%] ${filmDone ? 'animate-push-in' : ''}`}>
@@ -107,18 +138,7 @@ export default function Home() {
             <div className="hidden md:block">
               <HeroStatus />
             </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {live ? (
-                <Link to={`/live/${live.id}`} className="btn btn-primary"><Radio size={17} /> Suivre le match</Link>
-              ) : upcoming.length ? (
-                <Link to="/matchs" className="btn btn-primary"><CalendarDays size={17} /> Programme</Link>
-              ) : latest ? (
-                <Link to={`/match/${latest.id}`} className="btn btn-primary">Dernier résultat</Link>
-              ) : (
-                <a href="#tournoi" className="btn btn-primary">Infos du tournoi</a>
-              )}
-              <Link to="/joueurs" className="btn btn-ghost backdrop-blur">Joueurs</Link>
-            </div>
+            {cta}
           </div>
           {on('introFilm') && (
             <a href="/?intro" className="hidden items-center gap-2 font-cond text-xs font-bold uppercase tracking-[0.3em] text-chalk/50 transition hover:text-amber md:inline-flex">
@@ -127,6 +147,7 @@ export default function Home() {
           )}
         </motion.div>
       </section>
+      )}
 
       {/* ============ LES PORTES : tout le site en un coup d'œil ============ */}
       {on('accueilPortes') && (
@@ -156,7 +177,7 @@ export default function Home() {
       {/* ============ LA BANDE-ANNONCE : les visuels officiels du tournoi ============ */}
       {on('accueilTeaser') && (
         <section className="relative mx-auto max-w-7xl px-4 pt-16 md:px-8 md:pt-24">
-          <Teaser />
+          <Teaser affiche={!on('heroAffiche')} />
         </section>
       )}
 
@@ -407,7 +428,7 @@ function HeroStatus() {
   const cd = useCountdown(next?.start ?? ed.kickoff);
   if (live)
     return (
-      <Link to="/live" className="flex items-center gap-4 rounded-full bg-black/45 px-5 py-2.5 ring-1 ring-white/15 backdrop-blur">
+      <Link to="/live" className="hb-ring hb-ring-fast flex items-center gap-4 rounded-full bg-black/45 px-5 py-2.5 ring-1 ring-white/15 backdrop-blur">
         <LiveBadge />
         <TeamLogo team={tt.teams.get(live.teamA!)} size={30} />
         <span className="stat-num text-3xl">{live.scoreA}</span>
@@ -418,11 +439,21 @@ function HeroStatus() {
     );
   if (cd)
     return (
-      <div className="flex items-center gap-5 rounded-full bg-black/45 px-5 py-2 ring-1 ring-white/15 backdrop-blur">
+      <div className="hb-ring flex items-center gap-5 rounded-full bg-black/45 px-5 py-2 ring-1 ring-white/15 backdrop-blur">
         <div className="font-cond text-[11px] font-bold uppercase leading-tight tracking-widest text-chalk/60">
+          <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse-live rounded-full bg-amber align-middle" />
           {next ? 'Prochain match' : 'Coup d’envoi'}
           <br />
-          <span className="text-amber">{next ? `${fmtDay(next.start)} · ${fmtTime(next.start)}` : ed.dates}</span>
+          <span className="whitespace-nowrap text-amber">
+            {next ? (
+              <>
+                <span className="sm:hidden">{fmtShortDay(next.start)}</span>
+                <span className="hidden sm:inline">{fmtDay(next.start)}</span> · {fmtTime(next.start)}
+              </>
+            ) : (
+              ed.dates
+            )}
+          </span>
         </div>
         <div className="flex gap-3">
           {(
@@ -434,7 +465,9 @@ function HeroStatus() {
             ] as const
           ).map(([k, v]) => (
             <div key={k} className="text-center">
-              <div className="stat-num text-2xl tabular-nums md:text-3xl">{String(v).padStart(2, '0')}</div>
+              <div className="stat-num text-2xl tabular-nums md:text-3xl">
+                <Roll v={String(v).padStart(2, '0')} />
+              </div>
               <div className="font-cond text-[9px] font-bold uppercase tracking-widest text-chalk/40">{k}</div>
             </div>
           ))}
@@ -449,6 +482,26 @@ function HeroStatus() {
         {ed.dates}
       </span>
     </div>
+  );
+}
+
+/** Un chiffre du compte à rebours : l'ancien descend, le nouveau tombe à sa place. */
+function Roll({ v }: { v: string }) {
+  return (
+    <span className="relative inline-flex overflow-hidden">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={v}
+          className="inline-block"
+          initial={{ y: '-75%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '75%', opacity: 0 }}
+          transition={{ duration: 0.38, ease: [0.2, 0.9, 0.1, 1] }}
+        >
+          {v}
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }
 

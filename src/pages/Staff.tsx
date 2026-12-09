@@ -29,7 +29,7 @@ import { dbHealth } from "../data/source";
 import { useMatchPlays, useTournament } from "../data/store";
 import type { Match, Player, PlayKind, Team, Tournament } from "../data/types";
 import { fmtDay, fmtTime, periodLabel } from "../lib/format";
-import { getLocal, setLocal } from "../lib/device";
+import { getLocal, setLocal, uuid } from "../lib/device";
 import { vibrate } from "../lib/perf";
 import { Avatar, TeamLogo } from "../components/ui";
 import { essaiPlays, essaiRpc } from "../lib/essaiMatch";
@@ -450,7 +450,7 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
   const actionRecorded = useRef(false);
   const push = (kind: PlayKind, team: Team, player: Player | null) => {
     const p: Pending = {
-      client_id: crypto.randomUUID(),
+      client_id: uuid(),
       match_id: m.id,
       team_id: team.id,
       player_id: player?.id ?? null,
@@ -1156,7 +1156,8 @@ function TeamPad({
               </button>
               <button
                 onClick={() => toggle(p.id)}
-                className={`absolute -right-1 -top-1 rounded-full px-1.5 py-0.5 font-cond text-[9px] font-extrabold uppercase ${on ? "bg-win text-ink" : "bg-slate-700 text-chalk/60"}`}
+                aria-label={on ? `${p.name} : passer au banc` : `${p.name} : faire entrer sur le terrain`}
+                className={`absolute -right-1.5 -top-2 rounded-full px-2.5 py-1 font-cond text-[11px] font-extrabold uppercase tracking-wide shadow-md ring-2 ring-ink after:absolute after:-inset-2 after:content-[''] ${on ? "bg-win text-ink" : "bg-slate-600 text-chalk"}`}
               >
                 {on ? "Terrain" : "Banc"}
               </button>

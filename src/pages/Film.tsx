@@ -175,7 +175,7 @@ export default function Film() {
               <img src="/brand/logo-badge.webp" alt="" className="h-[9em] w-[9em] rounded-full bg-white object-contain" />
               <div className="min-w-0 flex-1 leading-none">
                 <div className="font-display text-[4.6em]">
-                  HOOPS <span className="text-flame">BATTLE</span>
+                  HOOPS <span className="text-battle">BATTLE</span>
                 </div>
                 <div className="mt-[0.4em] truncate font-cond text-[3.3em] font-bold uppercase tracking-wider text-chalk/65">
                   {a.short} {m.scoreA}–{m.scoreB} {b.short} · {ed.label}

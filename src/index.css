@@ -197,6 +197,35 @@
   @keyframes rk-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
   @keyframes rk-shine { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
 
+  /* le trône (avant le premier match) : une couronne qui flotte devant un soleil de rayons */
+  .rk-throne-rays {
+    background: repeating-conic-gradient(from 0deg, rgb(255 180 80 / 0.28) 0deg 5deg, transparent 5deg 15deg);
+    -webkit-mask-image: radial-gradient(closest-side, black 25%, transparent 100%);
+    mask-image: radial-gradient(closest-side, black 25%, transparent 100%);
+    animation: hb-spin 50s linear infinite;
+  }
+  .rk-throne-glow { background: radial-gradient(circle, rgb(255 196 100 / 0.5), rgb(255 122 31 / 0.15) 45%, transparent 70%); animation: breathe 4s ease-in-out infinite; }
+  .rk-throne-crown { filter: drop-shadow(0 12px 30px rgb(255 122 31 / 0.65)); animation: rk-crown 5.5s ease-in-out infinite; }
+  @keyframes rk-crown { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-7%) rotate(4deg); } }
+  /* compte à rebours façon tableau d'affichage */
+  .rk-flip {
+    position: relative; background: linear-gradient(180deg, #1a2034 0 50%, #121727 50% 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 14px 30px -18px black;
+  }
+  .rk-flip::after { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: rgb(0 0 0 / 0.55); }
+  /* un très grand chiffre en filigrane, juste le contour */
+  .rk-ghost { color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.07); user-select: none; }
+  .rk-ghost-hot { color: transparent; -webkit-text-stroke: 2px rgb(255 140 50 / 0.16); user-select: none; }
+  /* la case « à prendre » : un pointillé qui défile */
+  .rk-open {
+    background-image: linear-gradient(90deg, rgb(247 168 35 / 0.55) 50%, transparent 0), linear-gradient(90deg, rgb(247 168 35 / 0.55) 50%, transparent 0),
+      linear-gradient(0deg, rgb(247 168 35 / 0.55) 50%, transparent 0), linear-gradient(0deg, rgb(247 168 35 / 0.55) 50%, transparent 0);
+    background-size: 10px 1.5px, 10px 1.5px, 1.5px 10px, 1.5px 10px;
+    background-position: 0 0, 0 100%, 0 0, 100% 0; background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+    animation: rk-march 1.2s linear infinite;
+  }
+  @keyframes rk-march { to { background-position: 10px 0, -10px 100%, 0 -10px, 100% 10px; } }
+
   .text-stroke {
     -webkit-text-stroke: 1.5px rgb(244 241 234 / 0.35);
     color: transparent;
@@ -228,7 +257,7 @@
 
   .live-dot {
     width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-flame-hot);
-    box-shadow: 0 0 0 4px rgb(255 61 122 / 0.25);
+    box-shadow: 0 0 0 4px rgb(255 107 44 / 0.25);
     animation: var(--animate-pulse-live);
   }
 
@@ -312,6 +341,208 @@ html[data-hb-shot] .hb-hero-copy { opacity: 0.04; transition-duration: 0.35s; }
   22% { transform: translate(-50%, 0) scale(1); }
   80% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -18px) scale(1); }
+}
+
+/* ------------------------------------------------------------------
+   DE LA VIE : lumières qui tournent, orange qui vibre, affiche animée.
+   Tout est en CSS (transform / opacity), coupé si l'appareil demande moins d'animations.
+------------------------------------------------------------------- */
+@property --hb-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hb-turn { to { --hb-a: 360deg; } }
+@keyframes hb-spin { to { transform: rotate(360deg); } }
+
+/* une lumière qui fait le tour d'un contour (pastille, carte, bouton) */
+.hb-ring { position: relative; }
+.hb-ring::before {
+  content: ""; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--hb-a), transparent 0deg 200deg, rgb(255 122 31 / 0.15) 250deg, rgb(255 178 92 / 0.95) 330deg, #fff4e0 350deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: hb-turn 4.5s linear infinite;
+}
+.hb-ring-fast::before { animation-duration: 2.2s; }
+
+/* le bouton Live du menu : il « émet ». Les ondes de l'antenne s'allument l'une après l'autre, des ondes
+   partent du bouton, un reflet passe sur sa surface. Pendant un match : plus vite, plus chaud, deux ondes. */
+.hb-wave {
+  position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; border: 2px solid rgb(255 186 90 / 0.7);
+  opacity: 0; animation: hb-wave 3.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+.hb-wave + .hb-wave { animation-delay: 0.9s; }
+.is-live > .hb-wave { border-color: rgb(255 120 60 / 0.85); animation-duration: 1.9s; }
+.is-live > .hb-wave + .hb-wave { animation-delay: 0.95s; }
+@keyframes hb-wave { 0% { transform: scale(1); opacity: 0.75; } 70% { opacity: 0.12; } 100% { transform: scale(1.75); opacity: 0; } }
+.hb-gloss { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.hb-gloss::after {
+  content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; transform: skewX(-20deg) translateX(0);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: hb-gloss 5s ease-in-out 1.5s infinite;
+}
+@keyframes hb-gloss { 0%, 62% { left: -60%; } 82%, 100% { left: 130%; } }
+.hb-sig-dot { transform-box: fill-box; transform-origin: center; animation: hb-sig-dot 2.4s ease-in-out infinite; }
+.hb-sig-1, .hb-sig-2 { opacity: 0.3; animation: hb-sig 2.4s ease-in-out infinite; }
+.hb-sig-1 { animation-delay: 0.2s; }
+.hb-sig-2 { animation-delay: 0.45s; }
+.is-live .hb-sig-dot, .is-live .hb-sig-1, .is-live .hb-sig-2 { animation-duration: 1.3s; }
+.is-live .hb-sig-1 { animation-delay: 0.12s; }
+.is-live .hb-sig-2 { animation-delay: 0.26s; }
+@keyframes hb-sig { 0%, 100% { opacity: 0.3; } 25%, 45% { opacity: 1; } }
+@keyframes hb-sig-dot { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.35); } 35% { transform: scale(1); } }
+
+/* BATTLE : l'orange vit, d'un orange brûlé à un orange doré, en boucle */
+.text-battle {
+  background-image: linear-gradient(90deg, #ee4f14 0%, #ff7a1f 12.5%, #ffb347 25%, #ff7a1f 37.5%, #ee4f14 50%, #ff7a1f 62.5%, #ffb347 75%, #ff7a1f 87.5%, #ee4f14 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-right: 0.04em;
+  animation: hb-battle 7s linear infinite;
+}
+@keyframes hb-battle { to { background-position: 100% 0; } }
+/* même idée lettre par lettre (le grand titre, dont chaque lettre s'anime déjà) : une vague de lumière les traverse */
+.hb-ember { color: #ee4f14; animation: hb-ember 4.2s ease-in-out infinite; }
+@keyframes hb-ember { 0%, 100% { color: #ee4f14; } 35% { color: #ff7a1f; } 50% { color: #ffb347; } 65% { color: #ff7a1f; } }
+
+/* les accents des titres glissent doucement entre leurs nuances */
+.text-fire, .text-blaze { background-size: 200% 100%; animation: hb-shift 9s ease-in-out infinite alternate; }
+@keyframes hb-shift { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+
+/* ------------------------------------------------------------------
+   L'AFFICHE, REFAITE EN SITE (accueil). Couleurs prises sur l'affiche officielle :
+   soleil orange, titre blanc en relief bleu, papier crème, bandeaux bleus au pinceau, surligneur jaune.
+------------------------------------------------------------------- */
+.hb-poster { min-height: 100svh; background: #f07a14; --hb-t: 19.5vw; --hb-prog: 4.3vw; }
+@media (min-width: 640px) { .hb-poster { --hb-t: 15vw; --hb-prog: 3vw; } }
+@media (min-width: 1024px) { .hb-poster { --hb-t: min(8.4vw, 14.2svh); --hb-prog: min(1.55vw, 2.65svh); } }
+
+.hb-poster-grid { display: grid; gap: 1.1rem; grid-template-areas: "title" "prog" "status" "info"; }
+@media (min-width: 1024px) {
+  .hb-poster-grid { min-height: 100svh; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: auto 1fr auto; grid-template-areas: "prog title" "prog status" "info status"; column-gap: 2rem; row-gap: 0.5rem; align-items: start; }
+}
+
+/* le soleil : une image légère, très agrandie, qui tourne (2 min par tour) */
+.hb-sun {
+  position: absolute; left: 58%; top: 30%; width: 230vmax; max-width: none; aspect-ratio: 1; translate: -50% -50%;
+  animation: hb-spin 140s linear infinite; will-change: transform;
+}
+@media (min-width: 1024px) { .hb-sun { left: 66%; top: 40%; } }
+.hb-sun-core {
+  position: absolute; left: 58%; top: 30%; width: 70vmin; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 244 200 / 0.85), rgb(255 214 120 / 0.35) 40%, transparent 70%);
+  animation: breathe 5s ease-in-out infinite;
+}
+@media (min-width: 1024px) { .hb-sun-core { left: 66%; top: 40%; width: 46vmax; } }
+
+/* le titre : blanc, contour bleu nuit, relief bleu vers le bas à droite, penché comme sur l'affiche */
+.hb-title {
+  font-family: var(--font-display); text-transform: uppercase; color: #fff; line-height: 0.96; letter-spacing: 0.03em;
+  font-size: var(--hb-t); transform: rotate(-9deg) skewX(-6deg); transform-origin: 50% 60%;
+  -webkit-text-stroke: 0.008em #0d2f86; paint-order: stroke fill;
+  text-shadow:
+    0.012em 0.012em 0 #7fb2ff, 0.024em 0.024em 0 #2f73ee, 0.036em 0.036em 0 #2a69e2, 0.048em 0.048em 0 #245fd6,
+    0.06em 0.06em 0 #1f55c9, 0.072em 0.072em 0 #1a4bbb, 0.084em 0.084em 0 #1541ad, 0.096em 0.096em 0 #10389e,
+    0.15em 0.2em 0.18em rgb(90 30 0 / 0.42);
+}
+.hb-title-box { width: fit-content; margin-inline: auto; font-size: var(--hb-t); }
+@media (min-width: 1024px) { .hb-title-box { margin-inline: 4% 0; margin-top: 2.5svh; } }
+.hb-title-float { display: block; animation: hb-title-float 6.5s ease-in-out infinite; }
+@keyframes hb-title-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.04em); } }
+.hb-title-line { position: relative; display: block; }
+.hb-title-line + .hb-title-line { margin-top: 0.03em; }
+/* un reflet bleuté traverse les lettres */
+.hb-title-line::after {
+  content: attr(data-text); position: absolute; inset: 0; color: transparent; text-shadow: none; -webkit-text-stroke: 0;
+  background: linear-gradient(100deg, transparent 44%, rgb(150 200 255 / 0.95) 50%, transparent 56%);
+  background-size: 320% 100%; -webkit-background-clip: text; background-clip: text;
+  animation: hb-title-sheen 7s ease-in-out 1.8s infinite;
+}
+@keyframes hb-title-sheen { 0% { background-position: 100% 0; } 35%, 100% { background-position: 0% 0; } }
+
+/* « 3ème édition » : bleu, épais contour blanc */
+.hb-edition {
+  position: absolute; right: -20%; bottom: -13%; font-family: var(--font-display); text-transform: uppercase; line-height: 1.02; letter-spacing: 0.04em; text-align: center;
+  font-size: calc(var(--hb-t) * 0.3); color: #1f63e0; transform: rotate(-9deg); white-space: nowrap;
+  -webkit-text-stroke: 0.12em #fff; paint-order: stroke fill;
+  filter: drop-shadow(0.06em 0.08em 0 rgb(13 47 134 / 0.55));
+}
+@media (min-width: 1024px) { .hb-edition { right: -26%; bottom: -15%; } }
+
+/* les trois étoiles de l'affiche et leur traînée */
+.hb-stars { position: absolute; right: -30%; top: -12%; width: calc(var(--hb-t) * 1.5); height: calc(var(--hb-t) * 0.66); }
+@media (min-width: 1024px) { .hb-stars { right: -62%; top: -6%; } }
+.hb-star {
+  position: absolute; top: 0; color: #fff; font-size: calc(var(--hb-t) * 0.22); line-height: 1;
+  text-shadow: 0 0 0.3em rgb(255 255 255 / 0.9), 0 0 0.8em rgb(255 220 150 / 0.8);
+  animation: hb-star 2.8s ease-in-out infinite;
+}
+.hb-star:nth-of-type(1) { right: 52%; top: 14%; }
+.hb-star:nth-of-type(2) { right: 26%; top: 4%; }
+.hb-star:nth-of-type(3) { right: 0; top: 0; }
+@keyframes hb-star { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(1.22) rotate(12deg); opacity: 0.85; } }
+.hb-swoosh { stroke-dasharray: 220; stroke-dashoffset: 220; animation: hb-swoosh 1.4s var(--ease-out-expo) 1s forwards; }
+@keyframes hb-swoosh { to { stroke-dashoffset: 0; } }
+
+@keyframes hb-twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 60% { opacity: 0.2; } }
+/* les étincelles blanches */
+.hb-flare {
+  position: absolute; width: 4.5vmin; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle, #fff 0 5%, rgb(255 240 210 / 0.6) 12%, transparent 42%),
+    linear-gradient(0deg, transparent 48%, rgb(255 255 255 / 0.85) 50%, transparent 52%),
+    linear-gradient(90deg, transparent 48%, rgb(255 255 255 / 0.85) 50%, transparent 52%);
+  mix-blend-mode: screen; opacity: 0; transform: scale(0.3);
+  animation: hb-twinkle 4.2s ease-in-out infinite;
+}
+
+/* papier déchiré (crème) et bandeau au pinceau (bleu) */
+.hb-paper-wrap { display: inline-block; filter: drop-shadow(0 0.1em 0.06em rgb(90 35 0 / 0.38)); }
+.hb-paper {
+  display: block; padding: 0.2em 0.75em 0.12em; background: linear-gradient(180deg, #fbf0d8, #ead4a8);
+  color: #3a1f0a; font-family: var(--font-display); text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+}
+.hb-brush-wrap { display: inline-block; filter: drop-shadow(0.05em 0.12em 0 #0c379a) drop-shadow(0 0.35em 0.4em rgb(90 30 0 / 0.3)); }
+.hb-brush {
+  display: block; padding: 0.16em 0.8em 0.08em; background: linear-gradient(180deg, #4592ff 0%, #2a6fec 45%, #1b56d2 100%);
+  color: #fff; font-family: var(--font-display); text-transform: uppercase; line-height: 1; white-space: nowrap;
+  text-shadow: 0 0.05em 0 rgb(10 40 120 / 0.55);
+}
+/* le surligneur jaune des horaires */
+.hb-marker { padding: 0.18em 0.6em 0.12em; background: linear-gradient(100deg, #ffe14d, #ffd21f); clip-path: polygon(2% 8%, 99% 0, 97% 94%, 0 100%); box-shadow: 0 0.1em 0 rgb(120 60 0 / 0.25); }
+
+/* le dunkeur : à droite, il sort par le bas de l'écran et reste en l'air */
+.hb-dunker { right: -16vw; top: 30svh; width: 78vw; }
+@media (min-width: 640px) { .hb-dunker { right: -6vw; top: 22svh; width: 56vw; } }
+@media (min-width: 1024px) { .hb-dunker { right: -1vw; top: auto; bottom: -2svh; width: min(44vw, 76svh); } }
+.hb-hang { animation: hb-hang 5s ease-in-out infinite; }
+@keyframes hb-hang { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1.6%) rotate(-0.8deg); } }
+.hb-dunk-ball {
+  position: absolute; left: 72.5%; top: 15%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(255 236 180 / 0.6), rgb(255 170 60 / 0.25) 45%, transparent 70%);
+  mix-blend-mode: screen; animation: breathe 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-sun, .hb-title-float, .hb-title-line::after, .hb-star, .hb-flare, .hb-hang, .hb-dunk-ball { animation: none !important; }
+  .hb-swoosh { stroke-dashoffset: 0; }
+}
+
+/* un bouton principal : un reflet passe de temps en temps */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: hb-btn-shine 5.5s ease-in-out 1.5s infinite;
+}
+@keyframes hb-btn-shine { 0% { transform: translateX(-130%); } 25%, 100% { transform: translateX(130%); } }
+
+/* Édition I : des cadres vides qui attendent leurs vidéos */
+.hb-wait { background: linear-gradient(100deg, rgb(255 255 255 / 0.03) 30%, rgb(255 160 80 / 0.09) 50%, rgb(255 255 255 / 0.03) 70%); background-size: 250% 100%; animation: hb-wait 3.2s ease-in-out infinite; }
+@keyframes hb-wait { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-throne-rays, .rk-throne-glow, .rk-throne-crown, .rk-open, .hb-ring::before, .hb-wave, .hb-gloss::after, .hb-sig-dot, .hb-sig-1, .hb-sig-2, .btn-shine::after { animation: none !important; }
+  .hb-sig-1, .hb-sig-2 { opacity: 1; }
+  .hb-wave { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

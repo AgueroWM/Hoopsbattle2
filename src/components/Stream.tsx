@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ExternalLink, Play, Radio } from 'lucide-react';
 import { EVENT } from '../config/event';
-import { channelLive, embedOf, watchOf, youTubeId } from '../lib/stream';
+import { embedOf, watchOf, youTubeId } from '../lib/stream';
 import { ActionMosaic } from './Story';
 
 /**
@@ -10,8 +10,10 @@ import { ActionMosaic } from './Story';
  *  - démo            : montre où le direct s'affichera
  *  - hors match      : la chaîne, pour s'abonner avant le jour J
  */
-/** Démo : un vrai direct YouTube qui tourne 24 h/24 (Lofi Girl), pour prouver que la diffusion marche. */
-export const TEST_STREAM = 'jfKfPfyJRdk';
+/** Démo : un vrai direct YouTube qui tourne 24 h/24 (« lofi hip hop radio » de Lofi Girl), pour prouver que la diffusion marche.
+ *  Lofi Girl relance parfois ses directs sous un nouvel identifiant (l'ancien, jfKfPfyJRdk, est terminé) :
+ *  si la vidéo test affiche « non disponible », prendre l'identifiant sur youtube.com/@LofiGirl/streams. */
+export const TEST_STREAM = 'rFZHOHl-L8A';
 
 /** Le logo YouTube (le triangle dans le rectangle arrondi), en couleur du texte. */
 export function YouTubeMark({ className = '' }: { className?: string }) {
@@ -26,8 +28,9 @@ export default function Stream({ source, live, demo = false, poster, archiveTeas
   const [playing, setPlaying] = useState<string | null>(null);
   const [teaserFailed, setTeaserFailed] = useState(false);
   const video = demo ? TEST_STREAM : youTubeId(source);
-  // une vidéo précise (direct du match ou replay), sinon le direct de la chaîne pendant un match
-  const url = video ? embedOf(video) : live ? channelLive() : null;
+  // une vidéo précise (direct du match ou replay). Pas de « direct de la chaîne » sans lien :
+  // YouTube refuse désormais ce lecteur (embed/live_stream → « Cette vidéo n'est pas disponible »).
+  const url = video ? embedOf(video) : null;
   const key = video ?? 'chaine';
   const playable = !!url;
 
@@ -75,11 +78,6 @@ export default function Stream({ source, live, demo = false, poster, archiveTeas
         )}
       </div>
       {archiveTeaser && playing === 'archive' && <button type="button" className="btn btn-ghost mt-2" onClick={() => setPlaying(null)}>Fermer le teaser</button>}
-      {demo && (
-        <p className="mt-2 text-xs text-chalk/55">
-          Flux de test : le direct « Lofi Girl » sur YouTube, qui tourne en continu. Le jour du tournoi, c’est la diffusion officielle qui s’affiche ici : la table de marque colle le lien du direct YouTube dans la console du match.
-        </p>
-      )}
       {playing === key && url && (
         <div className="mt-2 flex flex-wrap justify-between gap-2">
           <button type="button" onClick={() => setPlaying(null)} className="btn btn-ghost !px-3 !py-2 text-sm">Couper la vidéo</button>

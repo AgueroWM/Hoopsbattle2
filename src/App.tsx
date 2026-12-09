@@ -27,6 +27,7 @@ const TeamPage = lazy(() => import("./pages/Team"));
 const Staff = lazy(() => import("./pages/Staff"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Hommage = lazy(() => import("./pages/Hommage"));
+const EditionUne = lazy(() => import("./pages/EditionUne"));
 const Ecran = lazy(() => import("./pages/Ecran"));
 const Overlay = lazy(() => import("./pages/Overlay"));
 const LaboIntro = lazy(() => import("./pages/LaboIntro"));
@@ -92,6 +93,7 @@ function Shell() {
                 <Route path="/equipes" element={<Teams />} />
                 <Route path="/equipe/:id" element={<TeamPage />} />
                 <Route path="/edition-2" element={<Hommage editionId={1} />} />
+                <Route path="/edition-1" element={<EditionUne />} />
                 <Route path="/ecran" element={rehearsal || query.has('apercu') ? <Admin><Ecran /></Admin> : <Ecran />} />
                 <Route path="/overlay" element={rehearsal ? <Admin><Overlay /></Admin> : <Overlay />} />
                 <Route path="/labo" element={<Admin><Labo /></Admin>} />

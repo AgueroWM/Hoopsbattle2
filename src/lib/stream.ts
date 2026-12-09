@@ -17,6 +17,7 @@ export function parseYouTube(input: string): string {
 /** Ancienne valeur « twitch:… » (avant le passage à YouTube) : ignorée. */
 export const youTubeId = (v: string | null | undefined) => (v && !v.startsWith('twitch:') ? v : null);
 
+/** Plus utilisé : YouTube n'accepte plus ce lecteur intégré (vérifié le 9 décembre 2026). */
 export const channelLive = () => (EVENT.youtube.channelId ? `https://www.youtube-nocookie.com/embed/live_stream?channel=${EVENT.youtube.channelId}&autoplay=1&playsinline=1` : null);
 export const embedOf = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
 export const watchOf = (id: string) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;

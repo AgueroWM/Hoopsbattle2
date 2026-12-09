@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Crown, FlaskConical, Play, WifiOff } from 'lucide-react';
 import { useTournament } from '../data/store';
-import { createDemoShow, demoDunkers, dunkEngine, dunkTotal, fmtNote, leaderOf, parentDemoShow, ranking, roundLabel, roundsOf, secondsLeft, useDunk, type DemoShow, type DunkEngine, type DunkPassage } from '../lib/dunk';
+import { DUNK_FORMAT, createDemoShow, demoDunkers, dunkEngine, dunkTotal, fmtNote, formatJury, formatMax, formatOf, leaderOf, parentDemoShow, ranking, roundLabel, roundsOf, secondsLeft, useDunk, type DemoShow, type DunkEngine, type DunkFormat, type DunkPassage } from '../lib/dunk';
 import { useRegie } from '../lib/regie';
 import { vibrate } from '../lib/perf';
 import { CountdownRing, DunkerFace, RevealBoard, SlamName, VotePad, dunkerOf, useDunkVote } from '../components/Dunk';
@@ -35,8 +35,8 @@ export default function SlamDunk() {
   return <DunkPhoneView engine={engine} demo={demo} show={show} />;
 }
 
-/** Le sacre du champion : décidé par la régie (écran géant), ou par la démo. */
-function useChampion(show: DemoShow | null) {
+/** Le sacre du champion (décidé par la régie, ou par la démo) et le format du concours. */
+function useChampion(show: DemoShow | null): [boolean, DunkFormat] {
   const regie = useRegie();
   const [demoOn, setDemoOn] = useState(() => show?.champion ?? false);
   useEffect(() => {
@@ -44,14 +44,16 @@ function useChampion(show: DemoShow | null) {
     setDemoOn(show.champion);
     return show.listen(() => setDemoOn(show.champion));
   }, [show]);
-  return show ? demoOn : regie.mode === 'dunk' && !!regie.champion;
+  return show ? [demoOn, DUNK_FORMAT] : [regie.mode === 'dunk' && !!regie.champion, formatOf(regie.dunk)];
 }
 
 /** Ce que voit un spectateur sur son téléphone. */
 function DunkPhoneView({ engine, demo, show }: { engine: DunkEngine; demo: boolean; show: DemoShow | null }) {
   const d = useDunk(engine);
   const { t } = useTournament();
-  const championOn = useChampion(show);
+  // la démo garde le format par défaut (4 juges + le public)
+  const [championOn, f0] = useChampion(show);
+  const f = demo ? DUNK_FORMAT : f0;
   const champion = championOn && !d.running ? leaderOf(d.passages) : null;
   // dès que le concours a commencé, le passage doit tenir sur un écran de téléphone : en-tête réduit
   const compact = !!d.current;
@@ -71,7 +73,7 @@ function DunkPhoneView({ engine, demo, show }: { engine: DunkEngine; demo: boole
             <br />
             <span className="text-flame">CONTEST</span>
           </h1>
-          <p className="mt-3 font-cond text-lg font-bold uppercase tracking-wider text-chalk/75">4 juges + le public. Ta note compte comme celle d’un juge.</p>
+          <p className="mt-3 font-cond text-lg font-bold uppercase tracking-wider text-chalk/75">{f.public ? `${formatJury(f)}. Ta note compte comme celle d’un juge.` : `${formatJury(f)} notent chaque dunk, en direct.`}</p>
         </>
       )}
 
@@ -104,7 +106,7 @@ function DunkPhoneView({ engine, demo, show }: { engine: DunkEngine; demo: boole
 
       <div className={compact ? 'mt-3' : 'mt-6'}>
         {d.state === 'loading' && <div className="panel grid h-72 place-items-center text-sm text-chalk/50">Connexion au concours…</div>}
-        {d.state === 'setup' && <NotYet />}
+        {d.state === 'setup' && <NotYet f={f} />}
         {d.state === 'offline' && (
           <div className="panel p-6 text-center">
             <div className="font-display text-3xl">Pas de réseau</div>
@@ -114,11 +116,11 @@ function DunkPhoneView({ engine, demo, show }: { engine: DunkEngine; demo: boole
             </button>
           </div>
         )}
-        {d.state === 'ready' && (champion ? <ChampionCard c={champion} /> : d.current ? <Stage key={d.current.id} p={d.current} d={d} /> : <NotYet started={false} />)}
+        {d.state === 'ready' && (champion ? <ChampionCard c={champion} /> : d.current ? <Stage key={d.current.id} p={d.current} d={d} f={f} /> : <NotYet started={false} f={f} />)}
       </div>
 
       {d.state === 'ready' && <Standings passages={d.passages} t={t} />}
-      {d.state === 'ready' && d.current && <HowItWorks compact />}
+      {d.state === 'ready' && d.current && <HowItWorks compact f={f} />}
     </div>
   );
 }
@@ -151,7 +153,7 @@ function LiveStrip({ demo }: { demo: boolean }) {
 }
 
 /** Le passage en cours (ou le dernier résultat), étape par étape. */
-function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
+function Stage({ p, d, f }: { p: DunkPassage; d: Dunk; f: DunkFormat }) {
   const { t } = useTournament();
   const who = dunkerOf(t, p);
   const now = d.now();
@@ -192,7 +194,7 @@ function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
             <div className="rounded-2xl bg-white/[0.04] p-5 text-center ring-1 ring-white/10">
               <div className="mx-auto mb-3 h-3 w-3 animate-ping rounded-full bg-amber" />
               <div className="font-display text-3xl">Prépare-toi</div>
-              <p className="mt-1 text-sm text-chalk/60">Le vote s’ouvre juste après le dunk. Tu auras quelques secondes pour noter, de 5 à 10.</p>
+              <p className="mt-1 text-sm text-chalk/60">{f.public ? 'Le vote s’ouvre juste après le dunk. Tu auras quelques secondes pour noter, de 5 à 10.' : 'Les juges notent juste après le dunk. Le résultat s’affiche ici.'}</p>
             </div>
           )}
 
@@ -224,7 +226,7 @@ function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
                 </span>
                 <div>
                   <div className="font-display text-3xl leading-none">{mine > 0 ? `Ta note : ${mine}` : 'Vote enregistré'}</div>
-                  <p className="mt-1 text-sm text-chalk/65">Enregistrée. Regarde l’écran géant : le résultat tombe dans un instant.</p>
+                  <p className="mt-1 text-sm text-chalk/65">Enregistrée. Le résultat tombe ici dans un instant.</p>
                 </div>
               </div>
               {voteOpen && <p className="mt-3 font-cond text-xs font-bold uppercase tracking-widest text-chalk/45">Fin du vote dans {Math.ceil(left)} s</p>}
@@ -234,13 +236,13 @@ function Stage({ p, d }: { p: DunkPassage; d: Dunk }) {
           {p.status === 'juges' && (
             <div className="mt-4 text-[9px] sm:text-[11px]">
               <div className="mb-3 text-center font-cond text-sm font-bold uppercase tracking-[0.25em] text-chalk/55">Les juges délibèrent…</div>
-              <RevealBoard p={p} hidden />
+              <RevealBoard p={p} hidden format={f} />
             </div>
           )}
 
           {p.status === 'revele' && (
             <div className="text-[9px] sm:text-[11px]">
-              <RevealBoard p={p} instant={instant} />
+              <RevealBoard p={p} instant={instant} format={f} />
               {mine !== null && mine > 0 && (
                 <p className="mt-4 text-center font-cond text-sm font-bold uppercase tracking-wider text-chalk/60">
                   Ta note : <span className="text-chalk">{mine}</span> · moyenne du public : <span className="text-flame-hot">{fmtNote(p.publicNote)}</span>
@@ -313,12 +315,12 @@ function Waiting({ title, text }: { title: string; text: string }) {
   );
 }
 
-function NotYet({ started = false }: { started?: boolean }) {
+function NotYet({ started = false, f }: { started?: boolean; f: DunkFormat }) {
   return (
     <div className="space-y-5">
       <div className="panel p-6">
         <div className="font-display text-3xl">{started ? 'Prochain passage' : 'Le concours n’a pas encore commencé'}</div>
-        <p className="mt-2 text-sm text-chalk/65">Garde cette page ouverte : dès qu’un dunkeur est annoncé, il apparaît ici, et le vote s’ouvre tout seul sur ton téléphone.</p>
+        <p className="mt-2 text-sm text-chalk/65">Garde cette page ouverte : dès qu’un dunkeur est annoncé, il apparaît ici{f.public ? ', et le vote s’ouvre tout seul sur ton téléphone' : ', puis ses notes'}.</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link to="/slam-dunk?demo" className="btn btn-ghost !py-2.5 text-sm">
             <Play size={16} /> Voir une démonstration
@@ -328,16 +330,17 @@ function NotYet({ started = false }: { started?: boolean }) {
           </Link>
         </div>
       </div>
-      <HowItWorks />
+      <HowItWorks f={f} />
     </div>
   );
 }
 
-function HowItWorks({ compact = false }: { compact?: boolean }) {
+function HowItWorks({ compact = false, f }: { compact?: boolean; f: DunkFormat }) {
+  const juges = f.juges > 1 ? `Les ${f.juges} juges révèlent leurs notes` : 'Le juge révèle sa note';
   const steps = [
-    ['Le dunk', 'Le dunkeur est annoncé sur l’écran géant et ici.'],
-    ['Ton vote', 'Le vote s’ouvre quelques secondes : note de 5 à 10, un vote par téléphone.'],
-    ['Le verdict', 'Les 4 juges révèlent leurs notes, puis la moyenne du public. Total sur 50.'],
+    ['Le dunk', 'Le dunkeur est annoncé ici, en direct.'],
+    ...(f.public ? [['Ton vote', 'Le vote s’ouvre quelques secondes : note de 5 à 10, un vote par téléphone.']] : []),
+    ['Le verdict', `${juges}${f.public ? ', puis la moyenne du public' : ''}. Total sur ${formatMax(f)}.`],
   ];
   return (
     <div className={compact ? 'mt-10' : ''}>
@@ -375,7 +378,7 @@ function Standings({ passages, t }: { passages: DunkPassage[]; t: ReturnType<typ
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-cond text-base font-extrabold uppercase tracking-wide">{who.name}</div>
                     <div className="text-xs text-chalk/50">
-                      Juges {fmtNote((p.judgeNotes ?? []).reduce((a, b) => a + b, 0))} · Public {fmtNote(p.publicNote)}
+                      Juges {fmtNote((p.judgeNotes ?? []).reduce((a, b) => a + b, 0))}{p.publicNote !== null && ` · Public ${fmtNote(p.publicNote)}`}
                     </div>
                   </div>
                   <div className="font-display text-3xl leading-none tabular-nums">{fmtNote(dunkTotal(p))}</div>

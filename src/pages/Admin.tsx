@@ -192,7 +192,7 @@ function Shell({ email, role }: { email?: string; role: Role }) {
           <Link to="/" className="flex items-center gap-2.5">
             <img src="/brand/logo-badge.webp" alt="" className="h-9 w-9 rounded-full bg-white object-contain" />
             <div className="font-display text-xl leading-none">
-              HOOPS <span className="text-flame">BATTLE</span>
+              HOOPS <span className="text-battle">BATTLE</span>
               <div className="font-cond text-[10px] font-bold tracking-[0.3em] text-amber">ORGANISATION</div>
             </div>
           </Link>

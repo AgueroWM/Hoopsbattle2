@@ -71,6 +71,8 @@ function seoFor(path: string, search: string, t: Tournament | null): Seo {
       return page('Concours de slam dunk', `Le concours de slam dunk du ${BRAND} : les dunkeurs, les notes des juges et le vote du public.`);
     case '/edition-2':
       return page(`Hommage ${editionLabel(1)}`, `Retour sur l’${editionLabel(1)} du ${BRAND} : le champion, la finale, les records et les joueurs.`);
+    case '/edition-1':
+      return page('Archive Édition I', `La toute première édition du ${BRAND} à ${EVENT.city} : ses vidéos et ses photos.`);
     case '/feed':
       return page('Feed', DEFAULT_DESC);
     default:

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Tournament } from '../data/types';
-import { dunkEngine, dunkTotal, fmtNote, leaderOf, ranking, roundLabel, secondsLeft, useDunk, type DunkEngine, type DunkPassage } from '../lib/dunk';
+import { DUNK_FORMAT, dunkEngine, dunkTotal, fmtNote, formatMax, leaderOf, publicRang, ranking, roundLabel, secondsLeft, useDunk, type DunkEngine, type DunkFormat, type DunkPassage } from '../lib/dunk';
 import { prettyUrl, publicUrl } from '../lib/live';
 import { QrCode } from './Broadcast';
 import { CountdownRing, DunkerFace, RevealBoard, SlamName, dunkerOf } from './Dunk';
@@ -9,7 +9,7 @@ import { CountdownRing, DunkerFace, RevealBoard, SlamName, dunkerOf } from './Du
 /* L'écran géant pendant le concours (régie → « Slam dunk »).
    1em = 1 % de la largeur de l'écran (fixé par /ecran). */
 
-export default function DunkScreen({ t, engine: given, champion = false }: { t: Tournament; engine?: DunkEngine; champion?: boolean }) {
+export default function DunkScreen({ t, engine: given, champion = false, format = DUNK_FORMAT }: { t: Tournament; engine?: DunkEngine; champion?: boolean; format?: DunkFormat }) {
   const engine = useMemo(() => given ?? dunkEngine(), [given]);
   const d = useDunk(engine, { withCount: true, poll: 5000 });
   const p = d.current;
@@ -28,11 +28,11 @@ export default function DunkScreen({ t, engine: given, champion = false }: { t: 
       <AnimatePresence mode="wait">
         <motion.div key={`${p?.id ?? 0}-${phase}`} className="absolute inset-0" initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
           {crowned && <Champion t={t} c={crowned} />}
-          {!crowned && !p && <Attente />}
+          {!crowned && !p && <Attente f={format} />}
           {p && phase === 'annonce' && <Annonce t={t} p={p} />}
           {p && phase === 'vote' && <Vote t={t} p={p} left={secondsLeft(p, d.now())} count={d.count} />}
-          {p && phase === 'juges' && <Juges t={t} p={p} count={d.count} />}
-          {p && phase === 'revele' && <Verdict t={t} p={p} passages={d.passages} now={d.now()} />}
+          {p && phase === 'juges' && <Juges t={t} p={p} count={d.count} f={format} />}
+          {p && phase === 'revele' && <Verdict t={t} p={p} passages={d.passages} now={d.now()} f={format} />}
         </motion.div>
       </AnimatePresence>
     </div>
@@ -56,7 +56,7 @@ function Qr({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
-function Attente() {
+function Attente({ f }: { f: DunkFormat }) {
   return (
     <div className="absolute inset-0 flex items-center justify-between gap-[4em] px-[6em] pt-[5em]">
       <div>
@@ -67,10 +67,21 @@ function Attente() {
           <span className="text-flame">CONTEST</span>
         </div>
         <div className="mt-[0.8em] font-cond text-[2.6em] font-extrabold uppercase tracking-wide">
-          4 juges + <span className="text-flame-hot">le public, 5e juge</span>
+          {f.juges} juge{f.juges > 1 ? 's' : ''}
+          {f.public ? (
+            <>
+              {' '}+ <span className="text-flame-hot">le public, {publicRang(f)}</span>
+            </>
+          ) : (
+            <span className="text-chalk/60"> · total sur {formatMax(f)}</span>
+          )}
         </div>
       </div>
-      <Qr title="Sois le 5e juge" lines={['Scanne le code', 'Note chaque dunk de 5 à 10', 'Un vote par téléphone']} />
+      {f.public ? (
+        <Qr title={`Sois le ${publicRang(f)}`} lines={['Scanne le code', 'Note chaque dunk de 5 à 10', 'Un vote par téléphone']} />
+      ) : (
+        <Qr title="Suis le concours" lines={['Scanne le code', 'Chaque dunk en direct', 'Les notes et le classement']} />
+      )}
     </div>
   );
 }
@@ -147,16 +158,16 @@ function Vote({ t, p, left, count }: { t: Tournament; p: DunkPassage; left: numb
   );
 }
 
-function Juges({ t, p, count }: { t: Tournament; p: DunkPassage; count: number | null }) {
+function Juges({ t, p, count, f }: { t: Tournament; p: DunkPassage; count: number | null; f: DunkFormat }) {
   const votes = p.status === 'juges' ? p.publicVotes : count;
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-[2.4em] px-[6em] pt-[6em]">
       <DunkerLine t={t} p={p} />
       <div className="text-[2.2em]">
-        <RevealBoard p={p} hidden />
+        <RevealBoard p={p} hidden format={f} />
       </div>
       <div className="font-cond text-[2.2em] font-extrabold uppercase tracking-[0.15em] text-chalk/70">
-        Vote clos{votes ? ` · ${votes} vote${votes > 1 ? 's' : ''}` : ''} · les juges délibèrent…
+        {f.public || votes ? `Vote clos${votes ? ` · ${votes} vote${votes > 1 ? 's' : ''}` : ''} · ` : ''}les juges délibèrent…
       </div>
     </div>
   );
@@ -250,7 +261,7 @@ function Confetti({ colors }: { colors: string[] }) {
   );
 }
 
-function Verdict({ t, p, passages, now }: { t: Tournament; p: DunkPassage; passages: DunkPassage[]; now: number }) {
+function Verdict({ t, p, passages, now, f }: { t: Tournament; p: DunkPassage; passages: DunkPassage[]; now: number; f: DunkFormat }) {
   const [instant] = useState(() => !p.revealedAt || now - p.revealedAt > 20000);
   const board = ranking(passages, p.round).slice(0, 5);
   return (
@@ -258,7 +269,7 @@ function Verdict({ t, p, passages, now }: { t: Tournament; p: DunkPassage; passa
       <div className="flex flex-1 flex-col items-center gap-[1.8em]">
         <DunkerLine t={t} p={p} />
         <div className={board.length > 1 ? 'text-[1.65em]' : 'text-[2em]'}>
-          <RevealBoard p={p} instant={instant} />
+          <RevealBoard p={p} instant={instant} format={f} />
         </div>
       </div>
       {board.length > 1 && (

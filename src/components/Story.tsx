@@ -5,7 +5,7 @@ import type { Highlight } from '../data/types';
 export function Chapter({ n, label }: { n: string; label: string }) {
   return (
     <div className="mb-8 flex items-center gap-4">
-      <span className="font-display text-2xl text-flame">{n}</span>
+      <span className="text-battle font-display text-2xl">{n}</span>
       <span className="h-px w-12 bg-white/20" />
       <span className="eyebrow !text-chalk/60">{label}</span>
     </div>

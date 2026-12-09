@@ -1,5 +1,5 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|archive/|brand/|intro/|teaser/|portraits/|feed/|favicon|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!assets/|archive/|brand/|intro/|teaser/|hero/|portraits/|feed/|favicon|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -9,6 +9,6 @@
       ]
     },
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(archive|intro|teaser|portraits|feed|brand)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    { "source": "/(archive|intro|teaser|hero|portraits|feed|brand)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
   ]
 }

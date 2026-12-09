@@ -1,31 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Ban, Check, Crown, ExternalLink, Eye, Flame, Gavel, Megaphone, RotateCcw, Timer, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Ban, Check, Crown, ExternalLink, Eye, Flame, Gavel, Megaphone, RotateCcw, Settings2, Timer, Users } from 'lucide-react';
 import type { Tournament } from '../data/types';
 import { EVENT } from '../config/event';
 import { editionTeamIds } from '../lib/edition';
-import { dunkEngine, dunkMessage, dunkTotal, fmtNote, leaderOf, roundLabel, secondsLeft, simulateCrowd, useDunk, type DunkPassage } from '../lib/dunk';
+import { TOURS_POSSIBLES, dunkEngine, dunkMessage, dunkTotal, fmtNote, formatJury, formatMax, leaderOf, roundLabel, secondsLeft, simulateCrowd, toursTxt, useDunk, type DunkFormat, type DunkPassage } from '../lib/dunk';
 import { dunkerOf } from '../components/Dunk';
 import { Card, inputCls } from './ui';
 
 /* ------------------------------------------------------------------
-   Régie du concours de dunk : 4 boutons, dans l'ordre.
-   1 Annoncer → 2 Ouvrir le vote → 3 Notes des juges → 4 Révéler
-   Le vote se ferme tout seul à la fin du compte à rebours.
+   Régie du concours de dunk : des boutons, dans l'ordre.
+   1 Annoncer → 2 Ouvrir le vote → 3 Notes des juges → 4 Révéler le résultat
+   Le vote se ferme tout seul à la fin du compte à rebours. Sans vote du public (format), l'étape 2 saute.
+   Le format (juges, tours, vote du public) se règle entre deux passages.
 ------------------------------------------------------------------- */
 
 const STEPS = [
   { id: 'annonce', label: 'Annoncer', icon: Megaphone },
   { id: 'vote', label: 'Vote du public', icon: Users },
   { id: 'juges', label: 'Juges', icon: Gavel },
-  { id: 'revele', label: 'Révéler', icon: Eye },
+  { id: 'revele', label: 'Résultat', icon: Eye },
 ] as const;
+const VIDE = ['', '', '', '', '', ''];
 
 const parseNote = (s: string) => {
   const n = Number(s.replace(',', '.').trim());
   return s.trim() && n >= 5 && n <= 10 && n * 2 === Math.floor(n * 2) ? n : null;
 };
 
-export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: Tournament; onScreen: () => void; champion: boolean; onChampion: (on: boolean) => void }) {
+export default function DunkRegie({ t, onScreen, champion, onChampion, format, onFormat }: { t: Tournament; onScreen: () => void; champion: boolean; onChampion: (on: boolean) => void; format: DunkFormat; onFormat: (f: DunkFormat) => void }) {
   const engine = useMemo(() => dunkEngine(), []);
   const d = useDunk(engine, { withCount: true, poll: 4000 });
   const [round, setRound] = useState(1);
@@ -33,7 +35,8 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
   const [name, setName] = useState('');
   const [secs, setSecs] = useState(30);
   const [crowd, setCrowd] = useState(true);
-  const [judges, setJudges] = useState(['', '', '', '']);
+  const [judges, setJudges] = useState(VIDE);
+  const [reglages, setReglages] = useState(false);
   const [fixing, setFixing] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -80,13 +83,13 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
   const annoncer = () =>
     act(async () => {
       const pid = playerId ? Number(playerId) : null;
-      await engine.annoncer(round, pid, pid ? null : name);
+      await engine.annoncer(tour, pid, pid ? null : name);
       setPlayerId('');
       setName('');
-      setJudges(['', '', '', '']);
+      setJudges(VIDE);
       setFixing(null);
       onScreen();
-    }, 'Annoncé : l’écran géant et les téléphones l’affichent.');
+    }, 'Annoncé : les téléphones l’affichent.');
 
   const ouvrir = () =>
     act(async () => {
@@ -95,20 +98,28 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
       if (essai && crowd) stopCrowd.current = simulateCrowd(engine, p!.id, secs, 45);
     }, `Vote ouvert : ${secs} secondes.`);
 
-  const notes = judges.map(parseNote);
+  // correction d'un passage déjà révélé : autant de cases que de notes saisies ce jour-là
+  const nJuges = fixing !== null ? (last?.judgeNotes?.length ?? format.juges) : format.juges;
+  const notes = judges.slice(0, nJuges).map(parseNote);
   const notesOk = notes.every((n) => n !== null);
   const reveler = (id: number) =>
     act(async () => {
       await engine.juges(id, notes as number[]);
       if (fixing === null) await engine.reveler(id);
       setFixing(null);
-    }, fixing === null ? 'Révélé ! Regarde l’écran.' : 'Notes corrigées : le total est à jour partout.');
+    }, fixing === null ? 'Révélé : les notes s’affichent sur les téléphones.' : 'Notes corrigées : le total est à jour partout.');
 
   // la finale (tour 3) : son vainqueur peut être sacré à l'écran et sur les téléphones
   const finale = leaderOf(d.passages, 3);
 
+  // le tour choisi doit exister dans le format
+  const tour = format.tours.includes(round) ? round : format.tours[0];
+  // sans vote du public, les notes des juges se saisissent dès l'annonce
+  const jugesNow = !!p && (p.status === 'juges' || (p.status === 'annonce' && !format.public));
+  const steps = format.public ? STEPS : STEPS.filter((s) => s.id !== 'vote');
   // l'étape à faire maintenant (les juges et la révélation se font sur le même écran)
-  const active = !p ? 0 : p.status === 'juges' ? 2 : 1;
+  const active = !p ? 0 : jugesNow ? steps.length - 2 : 1;
+  const stepJuges = format.public ? 3 : 2;
 
   return (
     <Card className="space-y-5 ring-1 ring-flame/30">
@@ -116,14 +127,11 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
         <div className="flex items-center gap-2">
           <Flame className="text-flame" size={22} />
           <div>
-            <div className="font-display text-2xl leading-none">Slam dunk · le public 5e juge</div>
-            <div className="mt-1 text-xs text-chalk/55">{essai ? 'Mode essai : tout reste sur cet appareil.' : 'Base en direct : chaque étape part sur tous les téléphones et l’écran.'}</div>
+            <div className="font-display text-2xl leading-none">Slam dunk · la régie</div>
+            <div className="mt-1 text-xs text-chalk/55">{essai ? 'Mode essai : tout reste sur cet appareil.' : 'Base en direct : chaque étape part tout de suite sur les téléphones.'}</div>
           </div>
         </div>
         <div className="flex gap-2">
-          <a href="/ecran" target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider ring-1 ring-white/10 hover:bg-white/15">
-            Écran <ExternalLink size={12} />
-          </a>
           <a href="/slam-dunk" target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 font-cond text-xs font-bold uppercase tracking-wider ring-1 ring-white/10 hover:bg-white/15">
             Page du public <ExternalLink size={12} />
           </a>
@@ -142,11 +150,54 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
 
       {d.state === 'ready' && (
         <>
-          {/* les 4 étapes */}
-          <ol className="grid grid-cols-4 gap-1.5">
-            {STEPS.map((s, i) => {
+          {/* le format du concours : modifiable entre deux passages */}
+          <div className="rounded-2xl bg-white/[0.03] ring-1 ring-white/10">
+            <button onClick={() => setReglages((x) => !x)} disabled={!!p} className="flex w-full items-center gap-3 px-4 py-3 text-left disabled:cursor-default">
+              <Settings2 size={16} className="shrink-0 text-amber" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-cond text-xs font-bold uppercase tracking-widest text-chalk/45">Format du concours</span>
+                <span className="block truncate font-cond text-sm font-extrabold uppercase tracking-wide">
+                  {formatJury(format)} · {toursTxt(format)} · sur {formatMax(format)}
+                </span>
+              </span>
+              <span className="shrink-0 font-cond text-xs font-bold uppercase tracking-wider text-amber">{p ? 'Après ce passage' : reglages ? 'Fermer' : 'Modifier'}</span>
+            </button>
+            {reglages && !p && (
+              <div className="space-y-4 border-t border-white/10 px-4 pb-4 pt-3">
+                <Choix label="Nombre de juges">
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <Pill key={n} on={format.juges === n} onClick={() => onFormat({ ...format, juges: n })}>
+                      {n}
+                    </Pill>
+                  ))}
+                </Choix>
+                <Choix label="Vote du public">
+                  <Pill on={format.public} onClick={() => onFormat({ ...format, public: true })}>
+                    Oui, il compte comme un juge
+                  </Pill>
+                  <Pill on={!format.public} onClick={() => onFormat({ ...format, public: false })}>
+                    Non, les juges seuls
+                  </Pill>
+                </Choix>
+                <Choix label="Tours">
+                  {TOURS_POSSIBLES.map((x) => (
+                    <Pill key={x.label} on={format.tours.join() === x.tours.join()} onClick={() => onFormat({ ...format, tours: x.tours })}>
+                      {x.label}
+                    </Pill>
+                  ))}
+                </Choix>
+                <p className="text-xs leading-relaxed text-chalk/50">
+                  Chaque juge note de 5 à 10 (demi-points acceptés). Total d’un dunk : {formatMax(format)} points. Les téléphones affichent ce format tout de suite. Le classement de chaque tour reste tel quel ; le sacre est celui de la finale.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* les étapes */}
+          <ol className={`grid gap-1.5 ${steps.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+            {steps.map((s, i) => {
               const done = i < active;
-              const on = i === active || (active === 2 && i === 3);
+              const on = i === active || (active === steps.length - 2 && i === steps.length - 1);
               return (
                 <li key={s.id} className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center ring-1 ${on ? 'bg-flame/20 ring-flame/60' : done ? 'bg-win/10 ring-win/30' : 'bg-white/[0.03] ring-white/8'}`}>
                   {done ? <Check size={16} className="text-win" /> : <s.icon size={16} className={on ? 'text-flame-hot' : 'text-chalk/40'} />}
@@ -162,8 +213,8 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
           {!p && (
             <div className="space-y-3">
               <div className="flex gap-1.5">
-                {[1, 2, 3].map((r) => (
-                  <button key={r} onClick={() => setRound(r)} className={`flex-1 rounded-xl py-2 font-cond text-sm font-bold uppercase tracking-wider ring-1 ${round === r ? 'bg-amber text-ink ring-amber' : 'bg-white/[0.04] ring-white/10'}`}>
+                {format.tours.map((r) => (
+                  <button key={r} onClick={() => setRound(r)} className={`flex-1 rounded-xl py-2 font-cond text-sm font-bold uppercase tracking-wider ring-1 ${tour === r ? 'bg-amber text-ink ring-amber' : 'bg-white/[0.04] ring-white/10'}`}>
                     {roundLabel(r)}
                   </button>
                 ))}
@@ -182,7 +233,6 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
               <button onClick={() => void annoncer()} disabled={busy || (!playerId && !name.trim())} className="btn btn-primary w-full !py-4 text-base">
                 <Megaphone size={18} /> 1. Annoncer le dunkeur
               </button>
-              <p className="text-xs text-chalk/45">L’écran géant passe tout seul sur le concours.</p>
             </div>
           )}
 
@@ -191,11 +241,11 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
             <div className="space-y-4">
               <Current t={t} p={p} />
 
-              {p.status === 'annonce' && (
+              {p.status === 'annonce' && format.public && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <Timer size={16} className="text-chalk/50" />
-                    {[20, 30, 45].map((s) => (
+                    {[20, 30, 45, 60].map((s) => (
                       <button key={s} onClick={() => setSecs(s)} className={`rounded-full px-3 py-1.5 font-cond text-sm font-bold ring-1 ${secs === s ? 'bg-amber text-ink ring-amber' : 'bg-white/[0.04] ring-white/10'}`}>
                         {s} s
                       </button>
@@ -230,15 +280,18 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
                 </div>
               )}
 
-              {p.status === 'juges' && (
+              {jugesNow && (
                 <div className="space-y-3">
-                  <div className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm ring-1 ring-white/10">
-                    Note du public figée : <b className="text-flame-hot">{fmtNote(p.publicNote)}</b> ({p.publicVotes} vote{p.publicVotes > 1 ? 's' : ''}). Elle reste secrète jusqu’à la révélation.
-                  </div>
-                  <JudgeInputs judges={judges} setJudges={setJudges} onEnter={() => notesOk && void reveler(p.id)} />
+                  {p.status === 'juges' && (
+                    <div className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm ring-1 ring-white/10">
+                      Note du public figée : <b className="text-flame-hot">{fmtNote(p.publicNote)}</b> ({p.publicVotes} vote{p.publicVotes > 1 ? 's' : ''}). Elle reste secrète jusqu’à la révélation.
+                    </div>
+                  )}
+                  <JudgeInputs step={stepJuges} n={nJuges} judges={judges} setJudges={setJudges} onEnter={() => notesOk && void reveler(p.id)} />
                   <button onClick={() => void reveler(p.id)} disabled={busy || !notesOk} className="btn btn-primary w-full !py-4 text-base">
-                    <Eye size={18} /> 4. Révéler à l’écran
+                    <Eye size={18} /> {stepJuges + 1}. Révéler le résultat
                   </button>
+                  <p className="text-xs text-chalk/45">Les notes et le total apparaissent sur tous les téléphones (et sur l’écran, s’il y en a un).</p>
                 </div>
               )}
 
@@ -282,14 +335,14 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
                   <div className="font-cond text-xs font-bold uppercase tracking-widest text-chalk/45">Dernier passage · {roundLabel(last.round)}</div>
                   <div className="truncate font-cond text-lg font-extrabold uppercase">{dunkerOf(t, last).name}</div>
                   <div className="text-xs text-chalk/55">
-                    Juges {(last.judgeNotes ?? []).map(fmtNote).join(' · ')} · Public {fmtNote(last.publicNote)} ({last.publicVotes})
+                    Juges {(last.judgeNotes ?? []).map(fmtNote).join(' · ')}{last.publicNote !== null ? ` · Public ${fmtNote(last.publicNote)} (${last.publicVotes})` : last.publicVotes ? '' : ' · sans vote du public'}
                   </div>
                 </div>
                 <div className="font-display text-4xl leading-none tabular-nums">{fmtNote(dunkTotal(last))}</div>
               </div>
               {fixing === last.id ? (
                 <>
-                  <JudgeInputs judges={judges} setJudges={setJudges} onEnter={() => notesOk && void reveler(last.id)} />
+                  <JudgeInputs step={null} n={nJuges} judges={judges} setJudges={setJudges} onEnter={() => notesOk && void reveler(last.id)} />
                   <div className="flex gap-2">
                     <button onClick={() => void reveler(last.id)} disabled={busy || !notesOk} className="btn btn-primary flex-1 !py-2.5 text-sm">
                       Enregistrer la correction
@@ -300,7 +353,7 @@ export default function DunkRegie({ t, onScreen, champion, onChampion }: { t: To
                   </div>
                 </>
               ) : (
-                <button onClick={() => (setFixing(last.id), setJudges((last.judgeNotes ?? []).map((n) => String(n).replace('.', ','))))} className="flex items-center gap-1.5 text-xs text-chalk/55 hover:text-chalk">
+                <button onClick={() => (setFixing(last.id), setJudges([...(last.judgeNotes ?? []).map((n) => String(n).replace('.', ',')), ...VIDE].slice(0, VIDE.length)))} className="flex items-center gap-1.5 text-xs text-chalk/55 hover:text-chalk">
                   <RotateCcw size={13} /> Corriger une note des juges
                 </button>
               )}
@@ -338,12 +391,32 @@ function Current({ t, p }: { t: Tournament; p: DunkPassage }) {
   );
 }
 
-function JudgeInputs({ judges, setJudges, onEnter }: { judges: string[]; setJudges: (j: string[]) => void; onEnter: () => void }) {
+function Choix({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="mb-1.5 font-cond text-xs font-bold uppercase tracking-widest text-chalk/50">3. Notes des 4 juges (5 à 10, demi-points acceptés)</div>
-      <div className="grid grid-cols-4 gap-2">
-        {judges.map((v, i) => {
+      <div className="mb-1.5 font-cond text-xs font-bold uppercase tracking-widest text-chalk/50">{label}</div>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button onClick={onClick} aria-pressed={on} className={`min-w-11 rounded-xl px-3 py-2 font-cond text-sm font-bold uppercase tracking-wide ring-1 ${on ? 'bg-amber text-ink ring-amber' : 'bg-white/[0.04] ring-white/10 hover:bg-white/10'}`}>
+      {children}
+    </button>
+  );
+}
+
+function JudgeInputs({ step, n, judges, setJudges, onEnter }: { step: number | null; n: number; judges: string[]; setJudges: (j: string[]) => void; onEnter: () => void }) {
+  return (
+    <div>
+      <div className="mb-1.5 font-cond text-xs font-bold uppercase tracking-widest text-chalk/50">
+        {step !== null ? `${step}. ` : ''}
+        {n > 1 ? `Notes des ${n} juges` : 'Note du juge'} (5 à 10, demi-points acceptés)
+      </div>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {judges.slice(0, n).map((v, i) => {
           const bad = v.trim() !== '' && parseNote(v) === null;
           return (
             <input
@@ -354,7 +427,7 @@ function JudgeInputs({ judges, setJudges, onEnter }: { judges: string[]; setJudg
               onKeyDown={(e) => e.key === 'Enter' && onEnter()}
               placeholder={`J${i + 1}`}
               aria-label={`Note du juge ${i + 1}`}
-              className={`${inputCls} !py-3 text-center font-display !text-3xl ${bad ? '!ring-flame' : ''}`}
+              className={`${inputCls} !px-1 !py-3 text-center font-display ${n > 4 ? '!text-2xl' : '!text-3xl'} ${bad ? '!ring-flame' : ''}`}
             />
           );
         })}
