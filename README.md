@@ -1,71 +1,61 @@
-# HOOPS BATTLE · V3
+# HOOPS BATTLE · Édition III
 
-« Le week-end des champions ». Le site officiel du tournoi de basket de Pointe-Noire.
+Le site officiel du HOOPS BATTLE, le tournoi de basket de Pointe-Noire : **[www.hoopscg.com](https://www.hoopscg.com)**.
+
+Édition III : les 12, 13 et 19 décembre 2026, au Terrain Omega Sport (centre-ville, en face du Zanzi).
+
+## Ce que fait le site
+
+- **Accueil** : l'affiche du tournoi en version numérique, le compte à rebours, puis le match en cours dès le coup d'envoi.
+- **Matchs** : le programme, les scores en direct et les résultats ; chaque match a sa feuille de stats et son « film » à partager.
+- **Live** : le direct YouTube du match avec le score, le fil des actions et les fautes, mis à jour en temps réel.
+- **Joueurs, équipes et classements** : cartes des joueurs, notes OVR, et les « trônes » par catégorie. Le classement « par match » ramène chaque match à la même durée, tient compte de la difficulté du tour et de la régularité.
+- **Slam dunk** : le concours en direct ; le public vote depuis son téléphone. Le format (nombre de juges, tours, vote du public) se règle le jour même.
+- **Archives** : les éditions précédentes (`/edition-1`, `/edition-2`).
+
+L'espace organisation (pilotage, saisie des stats, équipes, joueurs, calendrier, slam dunk) est réservé au staff : son adresse n'est pas publiée ici.
 
 ## Lancer
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # vérification des types et build de production dans dist/
-npm run test:sql:nouveau  # teste le schéma du nouveau projet Supabase (Édition II) sur un Postgres embarqué
-npm run test:sql          # teste les anciennes migrations (projet V1, référence)
+npm run dev      # http://localhost:5173
+npm run build    # vérification des types, build de production dans dist/, sitemap
 ```
 
-Le site est branché sur le projet Supabase de l'Édition II (`.env.local`, modèle dans `.env.example`). Sans ce fichier, il tourne en **mode démo** avec les vraies données de l'Édition I. Tant que la base est vide, il affiche aussi l'archive de l'Édition I, sans erreur.
-- **[VISION.md](./VISION.md)** : à quoi ressemble l'Édition II quand tout marche, et qui fait quoi.
-- **[JOUR-J.md](./JOUR-J.md)** : le jour du match (écran géant, Twitch, staff).
-- **[supabase/nouveau-projet/README.md](./supabase/nouveau-projet/README.md)** : la base de l'Édition II, pas à pas (rôles, tolérance aux erreurs, mise en ligne).
+Les deux valeurs de connexion à la base sont publiques (URL du projet et clé « publishable ») : elles sont dans `src/lib/supabase.ts` et peuvent être remplacées par `.env.local` (modèle : `.env.example`). Aucune clé secrète ne doit se trouver dans le code. Les actions du staff demandent une connexion.
 
-## Pages et liens utiles
+## Tests
 
-| URL | Contenu |
+| Commande | Ce qui est vérifié |
 |---|---|
-| `/` | L'intro au premier passage de la session, puis l'accueil qui prolonge le film : 4 portes (Live, Matchs et stats, Joueurs, Équipes), la Battle des tribunes, la saison, l'expérience live, l'hommage |
-| `/edition-1` | Standing ovation : champion, finale, cinq majeur, records de l'Édition I |
-| `/ecran` | **Écran géant** au terrain (plein écran, QR code, réactions des téléphones). `?demo=1` pour la démo |
-| `/overlay` | **Incrustation Twitch** (source navigateur OBS, fond transparent). `?demo=1` pour régler |
-| `/?intro` | Rejoue l'intro (elle ne passe qu'une fois par session d'onglet). `?intro=cinema` ou `?intro=shoot` force une version. Sur ordinateur, le lien « Revoir le film » de l'accueil fait la même chose |
-| `/live` | Live center : direct Twitch, score, fil du match, réactions, vote MVP |
-| `/live?demo=1` | Rejoue la finale de l'Édition I comme si elle était en direct |
-| `/match/26` | La finale : feuille de match, duel d'équipes, partage du résultat |
-| `/joueur/36` | Carte holographique d'un joueur, et carte Story / Post à partager |
-| `/joueur/36?match=26` | Ouvre directement la carte « mon match » à partager |
-| `/joueurs`, `/equipes`, `/matchs` | Classements, équipes, calendrier et tableau final |
-| `/match/26/film` | **Le film du match** : une story de 8 écrans écrite avec les vraies stats (tout match terminé) |
-| `/tribunes` | **La Battle des Tribunes** (prototype) : choisir sa tribune, carte de supporter, duel à l'écran. Duel et classement simulés, et marqués comme tels |
-| `/staff` | Console de saisie des stats (comptes staff uniquement) |
-
-### Organisation et Labo
-
-| URL | Contenu |
-|---|---|
-| `/admin` | **Espace organisation** : tableau de bord « prêt pour le jour J », dates et lieu, équipes, joueurs, calendrier, régie, comptes staff. Sans Supabase, il tourne en démo (les changements restent sur l'appareil) |
-| `/admin/regie` | **Régie** de l'écran géant : message, équipe à l'honneur, faites du bruit, partenaires, pause, bandeau |
-| `/ecran?apercu=1` | L'écran géant sans bouton plein écran (utilisé par l'aperçu de la régie) |
-| `/labo` | **Le Labo** : toutes les nouvelles idées (avant, pendant, après le tournoi), leur état et ce qu'il reste à brancher |
-| `/labo/intro` | Les 2 intros côte à côte (Cinéma, Tire pour entrer), mesurées sur l'appareil, avec choix de la version par défaut |
-| `/design` | **Le design system** : principes, couleurs, polices, composants réels, mouvement, formats, voix |
+| `npm run test:data` | Les données publiques (équipes, joueurs, matchs) |
+| `npm run test:sql:nouveau` | Le schéma complet de la base sur un PostgreSQL embarqué |
+| `npm run test:programme` | Le programme officiel, la qualification des vainqueurs, fautes et clôture |
+| `npm run test:scenarios` | Une correction après la fin d'un match qui change le vainqueur, et la reprise de l'import des effectifs |
+| `npm run test:remise` | La remise à zéro après les essais |
+| `npm run test:codes` | La création des accès par code |
+| `npm run test:sql:connexions` | Deux statisticiens sur le même match (PostgreSQL réel, voir l'en-tête du fichier) |
+| `npm run test:sql` | Les anciennes migrations, pour référence |
 
 ## Où changer quoi
 
-- **Dates, édition en cours, chaîne Twitch, partenaires :** `src/config/event.ts`.
+- **Dates, horaires de l'affiche, lieu, liens :** `src/config/event.ts`.
+- **Options activées ou non (pronostics, MVP du public, feed…) :** `src/config/features.ts`.
 - **Couleurs, polices, effets :** `src/index.css`, dans le bloc `@theme`.
-- **Calcul des notes OVR, badges et records :** `src/lib/stats.ts`.
-- **Cartes à partager (rendu canvas 1080×1920 / 1080×1350) :** `src/lib/share.ts`.
-- **Scène 3D de l'intro « Tire pour entrer » :** `src/three/`. Même ballon (logo HOOPS BATTLE), même terrain et même panneau LED que le film Cinéma. Le moteur 3D ne se télécharge que si cette intro est jouée.
-- **Les intros :** `src/intros/` (liste et textes dans `registry.ts`). La vidéo de l'intro Cinéma et les images de l'accueil (`hero-16x9.webp`, `hero-9x16.webp`, `door-*.webp`) sont dans `public/intro/` ; pour les refaire : [blender/README.md](./blender/README.md).
-- **Le film du match (choix des écrans et des phrases) :** `src/lib/film.ts` ; l'affichage : `src/pages/Film.tsx`.
-- **L'espace organisation :** `src/pages/Admin.tsx` et `src/admin/` (la liste « prêt pour le jour J » est dans `src/admin/readiness.ts`).
-- **Base de données :** `supabase/nouveau-projet/` (Édition II). `supabase/migrations/` = ancien projet V1, pour référence.
+- **Notes OVR, classements et records :** `src/lib/stats.ts`.
+- **Slam dunk (format, étapes, votes) :** `src/lib/dunk.ts`, la régie dans `src/admin/DunkRegie.tsx`.
+- **Console de saisie des stats :** `src/pages/Staff.tsx`.
+- **Espace organisation :** `src/pages/Admin.tsx` et `src/admin/`.
+
+## Base de données (Supabase)
+
+- **Migrations appliquées :** `supabase/edition-2-cli/supabase/migrations/`, dans l'ordre des dates.
+- **Fichiers pour l'organisation**, à lancer dans Supabase → SQL Editor :
+  - `supabase/compte-statisticien.sql` : créer ou changer le code d'accès du staff ;
+  - `supabase/horaires-affiche.sql` : caler les premiers matchs sur les horaires de l'affiche ;
+  - `supabase/remise-a-zero-apres-tests.sql` : effacer les essais avant le premier match.
 
 ## Stack
 
-Vite, React 19, TypeScript, Tailwind v4, React Three Fiber, Motion et Supabase (temps réel, Auth, RPC).
-
-## Poids et vitesse
-
-- **Accueil : environ 520 Ko** au total (code, polices, images), contre environ 890 Ko avant. Le moteur 3D (240 Ko compressés) n'est plus chargé sur l'accueil : seulement si l'intro « Tire pour entrer » est jouée.
-- **L'image du haut de l'accueil** est la dernière image du film Cinéma (54 Ko en paysage, 41 Ko en portrait) : pas de 3D en direct, donc fluide même sur un petit téléphone.
-- **Les données de la base ne ralentissent pas l'accueil :** au démarrage, le site lit les équipes, joueurs, matchs et feuilles de stats (quelques dizaines de Ko, même avec l'Édition I). Le fil des actions (`plays`), qui grossit à chaque match, ne se charge que pour les matchs en cours, puis à l'ouverture d'une page de match. Les lectures vont page par page (Supabase plafonne à 1 000 lignes par requête), donc rien n'est tronqué quand l'historique grandit.
-- **Pendant un match,** un panier ne recharge que les données de ce match, pas toute la table.
+Vite, React 19, TypeScript, Tailwind v4, Motion et Supabase (temps réel, Auth, RPC). Hébergement : Vercel.
