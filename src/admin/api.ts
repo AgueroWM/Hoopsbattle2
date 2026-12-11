@@ -185,12 +185,14 @@ export async function deleteMatch(id: number): Promise<Res> {
 }
 
 /** Image choisie sur l'appareil → envoyée dans le stockage Supabase (bucket « hoops-media »), ou gardée en local en démo. */
-export async function uploadImage(file: File, folder: 'teams' | 'players'): Promise<{ ok: boolean; url?: string; error?: string }> {
+/** `name` : chemin fixe sous le dossier (ex. une photo de la galerie). Déjà envoyé : on réutilise le fichier en place. */
+export async function uploadImage(file: File, folder: 'teams' | 'players', name?: string): Promise<{ ok: boolean; url?: string; error?: string }> {
   const small = await shrink(file, folder === 'teams' ? 512 : 640);
   if (live() && supabase) {
-    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+    const path = name ? `${folder}/${name}.webp` : `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
     const { error } = await supabase.storage.from(BUCKET).upload(path, small, { contentType: 'image/webp', upsert: false });
-    if (error) return { ok: false, error: /bucket/i.test(error.message) ? 'Espace de stockage « hoops-media » absent ou fermé : lance 01_schema.sql (supabase/nouveau-projet).' : error.message };
+    const already = !!name && !!error && /exist|duplicate|409/i.test(`${error.message} ${(error as { statusCode?: string }).statusCode ?? ''}`);
+    if (error && !already) return { ok: false, error: /bucket/i.test(error.message) ? 'Espace de stockage « hoops-media » absent ou fermé : lance 01_schema.sql (supabase/nouveau-projet).' : error.message };
     return { ok: true, url: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
   }
   return { ok: true, url: await new Promise<string>((res) => {

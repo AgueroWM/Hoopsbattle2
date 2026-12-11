@@ -15,7 +15,8 @@
     "test:scenarios": "node supabase/test-scenarios-tournoi.mjs",
     "test:sql:connexions": "node supabase/test-deux-connexions.mjs",
     "test:codes": "node supabase/test-codes-acces.mjs",
-    "test:remise": "node supabase/test-remise-a-zero.mjs"
+    "test:remise": "node supabase/test-remise-a-zero.mjs",
+    "snapshot": "node scripts/snapshot-edition2.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

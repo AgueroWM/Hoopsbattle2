@@ -387,7 +387,9 @@ export async function loadFallback(): Promise<Tournament> {
       editions: [...(old.editions ?? []).filter(e => e.id !== 2), ...start.editions],
       edition_teams: [...(old.edition_teams ?? []).filter(e => e.edition_id !== 2), ...start.edition_teams],
     }, 'cache');
-    return { ...tournament, loadedAt: Date.parse('2026-12-07T00:00:00+01:00'), statsUnavailable: true };
+    // date de la copie (npm run snapshot)
+    const copiedAt = 'copied_at' in start ? Date.parse(String(start.copied_at)) : NaN;
+    return { ...tournament, loadedAt: Number.isFinite(copiedAt) ? copiedAt : Date.parse('2026-12-07T00:00:00+01:00'), statsUnavailable: true };
   }
   return loadDemo();
 }
