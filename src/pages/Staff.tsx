@@ -93,11 +93,15 @@ const refusOf = (e: { code?: string; message: string } | null) => {
   if (k) return REFUS[k];
   return e.code === "P0001" || e.code === "23514" ? `Refusé par la base : ${e.message}` : null;
 };
-const ACTIONS: { kind: PlayKind; label: string; sub?: string; cls: string }[] =
+// miss : tir raté (0 point), rangé sous le tir réussi du même type ; tag : libellé du journal
+const ACTIONS: { kind: PlayKind; label: string; sub?: string; cls: string; miss?: boolean; tag?: string }[] =
   [
     { kind: "fg2", label: "+2", sub: "Panier", cls: "bg-navy-bright" },
     { kind: "fg3", label: "+3", sub: "Trois pts", cls: "bg-flame" },
     { kind: "ft", label: "+1", sub: "Lancer", cls: "bg-sky-600" },
+    { kind: "fg2_miss", label: "Raté", sub: "2 pts", cls: "ring-navy-bright", miss: true, tag: "Raté 2" },
+    { kind: "fg3_miss", label: "Raté", sub: "3 pts", cls: "ring-flame", miss: true, tag: "Raté 3" },
+    { kind: "ft_miss", label: "Raté", sub: "Lancer", cls: "ring-sky-600", miss: true, tag: "Raté LF" },
     { kind: "reb", label: "REB", cls: "bg-yellow-700" },
     { kind: "ast", label: "PD", cls: "bg-emerald-600" },
     { kind: "stl", label: "INT", cls: "bg-indigo-500" },
@@ -469,10 +473,11 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
   };
   const record = (kind: PlayKind, team: Team, player: Player | null) => {
     if (actionRecorded.current) return;
-    vibrate(kind === "fg3" ? [20, 30, 20] : 18);
+    vibrate(kind === "fg3" ? [20, 30, 20] : kind.endsWith("_miss") ? 10 : 18);
     if (!push(kind, team, player)) return;
     actionRecorded.current = true;
-    flash(`${ACTIONS.find((x) => x.kind === kind)?.label} · ${player?.name ?? team.name}`);
+    const ac = ACTIONS.find((x) => x.kind === kind);
+    flash(`${ac?.tag ?? ac?.label} · ${player?.name ?? team.name}`);
     setSelected(null);
     setAssist((kind === "fg2" || kind === "fg3") && player ? { team, scorer: player } : null);
   };
@@ -795,8 +800,11 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
                   <span className="w-12 font-cond text-xs text-chalk/40">
                     {periodLabel(p.period, m.regulationPeriods)}
                   </span>
-                  <span className="w-12 font-cond font-extrabold uppercase">
-                    {ACTIONS.find((x) => x.kind === p.kind)?.label ?? p.kind}
+                  <span className={`w-16 shrink-0 whitespace-nowrap font-cond font-extrabold uppercase ${p.kind.endsWith("_miss") ? "text-chalk/55" : ""}`}>
+                    {(() => {
+                      const ac = ACTIONS.find((x) => x.kind === p.kind);
+                      return ac ? (ac.tag ?? ac.label) : p.kind;
+                    })()}
                   </span>
                   <span className="flex-1 truncate">
                     {p.playerId
@@ -889,9 +897,9 @@ function MatchConsole({ t, m }: { t: Tournament; m: Match }) {
                     onClick={() =>
                       record(ac.kind, selected.team, selected.player)
                     }
-                    className={`${ac.cls} flex h-20 flex-col items-center justify-center rounded-2xl text-white shadow-lg active:scale-95`}
+                    className={`${ac.cls} flex flex-col items-center justify-center rounded-2xl text-white active:scale-95 ${ac.miss ? "h-14 bg-white/[0.06] ring-2 ring-inset" : "h-20 shadow-lg"}`}
                   >
-                    <span className="font-display text-3xl leading-none">
+                    <span className={`font-display leading-none ${ac.miss ? "text-xl text-chalk/85" : "text-3xl"}`}>
                       {ac.label}
                     </span>
                     {ac.sub && (
@@ -977,6 +985,7 @@ const HELP: [string, string][] = [
   ["Fautes", "4 fautes : le joueur est signalé exclu. Les fautes d’équipe de la période s’affichent sous le score."],
   ["Fin du match", "« Fin du match » valide le score. Le vainqueur passe au tour suivant. Une correction reste possible après."],
   ["Passe décisive", "Après un panier, une barre verte propose les coéquipiers : un geste, ou « Aucune »."],
+  ["Tir raté", "Sous +2, +3 et +1 : « Raté 2 pts », « Raté 3 pts », « Raté lancer ». 0 point, compté à part sur la feuille de match (réussis / tentés)."],
 ];
 
 function StreamField({ m, onSave }: { m: Match; onSave: (v: string) => void }) {

@@ -57,9 +57,13 @@ export interface StatLine {
   ftm: number;
   fg2m: number;
   fg3m: number;
+  /** tirs ratés (lancers, 2 pts, 3 pts) : saisis depuis le 12 décembre, 0 avant */
+  ftx: number;
+  fg2x: number;
+  fg3x: number;
 }
 
-export type PlayKind = 'ft' | 'fg2' | 'fg3' | 'reb' | 'ast' | 'stl' | 'blk' | 'foul' | 'tov' | 'period' | 'timeout' | 'note';
+export type PlayKind = 'ft' | 'fg2' | 'fg3' | 'ft_miss' | 'fg2_miss' | 'fg3_miss' | 'reb' | 'ast' | 'stl' | 'blk' | 'foul' | 'tov' | 'period' | 'timeout' | 'note';
 
 export interface Play {
   id: number;

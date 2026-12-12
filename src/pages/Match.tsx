@@ -157,7 +157,7 @@ export default function MatchPage() {
               : <TeamDuel lines={lines} match={m} a={a} b={b} />)}
             {tab === 'pbp' && (
               <div className="flex flex-col gap-4">
-                <PlayByPlay t={tt} plays={plays} match={m} limit={200} />
+                <PlayByPlay t={tt} plays={plays} match={m} />
               </div>
             )}
             {on('photosPublic') && (
@@ -182,6 +182,10 @@ export default function MatchPage() {
 function BoxScore({ team, lines, onShare, tt, matchId, totals }: { team: Team; lines: StatLine[]; onShare: (pid: number) => void; tt: NonNullable<ReturnType<typeof useTournament>['t']>; matchId: number; totals: ReturnType<ReturnType<typeof useTournament>['totalsByEdition']> }) {
   const sorted = [...lines].sort((x, y) => y.pts - x.pts || gameScore(y) - gameScore(x));
   const tot = (k: keyof StatLine) => lines.reduce((s, l) => s + (l[k] as number), 0);
+  // tirs ratés saisis pour ce match : les tirs s'affichent en « réussis/tentés »
+  const shots = lines.some((l) => l.ftx || l.fg2x || l.fg3x);
+  const SHOT = [['fg2m', 'fg2x'], ['fg3m', 'fg3x'], ['ftm', 'ftx']] as const;
+  const shotTxt = (made: number, missed: number) => (shots ? `${made}/${made + missed}` : String(made));
   return (
     <div className="panel overflow-hidden">
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3" style={{ background: `linear-gradient(90deg, ${team.color}30, transparent)` }}>
@@ -190,12 +194,12 @@ function BoxScore({ team, lines, onShare, tt, matchId, totals }: { team: Team; l
       </div>
       {sorted.length === 0 ? <p className="px-4 py-3 text-sm text-muted">Aucune statistique individuelle publiée pour cette équipe.</p> : (
       <div tabIndex={0} role="region" aria-label={`Statistiques de ${team.name}`} className="overflow-x-auto overscroll-x-contain focus-visible:outline-amber">
-        <table aria-label={`Feuille de match de ${team.name}`} className="w-full min-w-[560px] text-sm">
+        <table aria-label={`Feuille de match de ${team.name}`} className={`w-full text-sm ${shots ? 'min-w-[640px]' : 'min-w-[600px]'}`}>
           <thead>
             <tr className="font-cond text-[11px] font-bold uppercase tracking-widest text-chalk/65">
               <th scope="col" className="sticky left-0 z-10 bg-night px-3 py-2 text-left">Joueur</th>
-              {['PTS', 'REB', 'PD', 'INT', 'CTR', '3PTS', 'LF', 'FTE'].map((h) => (
-                <th key={h} className="px-2 py-2 text-right">
+              {['PTS', 'REB', 'PD', 'INT', 'CTR', '2PTS', '3PTS', 'LF', 'FTE'].map((h) => (
+                <th key={h} scope="col" className="whitespace-nowrap px-2 py-2 text-right" title={shots && ['2PTS', '3PTS', 'LF'].includes(h) ? 'Réussis / tentés' : undefined}>
                   {h}
                 </th>
               ))}
@@ -222,11 +226,17 @@ function BoxScore({ team, lines, onShare, tt, matchId, totals }: { team: Team; l
                     </Link>
                   </th>
                   <td className="stat-num px-2 text-right text-xl text-chalk">{l.pts}</td>
-                  {(['reb', 'ast', 'stl', 'blk', 'fg3m', 'ftm', 'fouls'] as const).map((k) => (
+                  {(['reb', 'ast', 'stl', 'blk'] as const).map((k) => (
                     <td key={k} className={`px-2 text-right font-cond text-base font-bold ${l[k] ? 'text-chalk/90' : 'text-chalk/60'}`}>
                       {l[k]}
                     </td>
                   ))}
+                  {SHOT.map(([m, x]) => (
+                    <td key={m} className={`whitespace-nowrap px-2 text-right font-cond text-base font-bold ${l[m] || l[x] ? 'text-chalk/90' : 'text-chalk/60'}`}>
+                      {shotTxt(l[m], l[x])}
+                    </td>
+                  ))}
+                  <td className={`px-2 text-right font-cond text-base font-bold ${l.fouls ? 'text-chalk/90' : 'text-chalk/60'}`}>{l.fouls}</td>
                   <td className="px-3 text-right">
                     {on('partage') && <button onClick={() => onShare(p.id)} className="grid h-8 w-8 place-items-center rounded-full bg-white/5 text-chalk/60 hover:bg-flame hover:text-white" aria-label={`Partager la fiche de ${p.name}`}>
                       <Share2 size={14} />
@@ -238,16 +248,23 @@ function BoxScore({ team, lines, onShare, tt, matchId, totals }: { team: Team; l
             <tr className="border-t border-white/15 bg-white/[0.03] font-cond font-extrabold uppercase">
               <th scope="row" className="sticky left-0 z-10 bg-night px-3 py-2.5 text-left text-xs tracking-widest text-chalk/65">Total</th>
               <td className="stat-num px-2 text-right text-xl">{tot('pts')}</td>
-              {(['reb', 'ast', 'stl', 'blk', 'fg3m', 'ftm', 'fouls'] as const).map((k) => (
+              {(['reb', 'ast', 'stl', 'blk'] as const).map((k) => (
                 <td key={k} className="px-2 text-right">
                   {tot(k)}
                 </td>
               ))}
+              {SHOT.map(([m, x]) => (
+                <td key={m} className="whitespace-nowrap px-2 text-right">
+                  {shotTxt(tot(m), tot(x))}
+                </td>
+              ))}
+              <td className="px-2 text-right">{tot('fouls')}</td>
               <td />
             </tr>
           </tbody>
         </table>
       </div>)}
+      {shots && <p className="border-t border-white/5 px-4 py-2 text-[11px] text-chalk/55">2PTS, 3PTS, LF : tirs réussis / tirs tentés.</p>}
     </div>
   );
 }

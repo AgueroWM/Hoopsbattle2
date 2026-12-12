@@ -86,6 +86,9 @@ export function mapStat(r: Row): StatLine {
     ftm: num(r.points_1_made),
     fg2m: num(r.points_2_made),
     fg3m: num(r.points_3_made),
+    ftx: num(r.points_1_missed),
+    fg2x: num(r.points_2_missed),
+    fg3x: num(r.points_3_missed),
   };
 }
 

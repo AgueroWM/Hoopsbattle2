@@ -64,6 +64,8 @@ await exec(schema, '01_schema (2e fois : ré-exécutable)');
 await exec(archive, '02_archive (1re fois)');
 await exec(archive, '02_archive (2e fois : rien n’est doublé)');
 await exec(read('07_console_match.sql'), 'saisies concurrentes et validation du tableau');
+await exec(read('16_tirs_rates.sql'), 'tirs ratés (16)');
+await exec(read('16_tirs_rates.sql'), 'tirs ratés : réexécutable');
 await exec(
   `grant usage on schema public, auth to anon, authenticated;
    grant select, insert, update, delete on all tables in schema public to anon, authenticated;
@@ -145,6 +147,18 @@ const cid = '55555555-5555-5555-5555-555555555555';
 await run(`select record_play(${m1}, ${tB}, ${b1}, 'fg2', 1, '${cid}')`);
 await expectOk(`select (record_play(${m1}, ${tB}, ${b1}, 'fg2', 1, '${cid}')).id`, 'action renvoyée deux fois (coupure réseau) : pas de doublon', (r) => r[0].id === null);
 await expectOk(`select score_team_b from matches where id = ${m1}`, 'score B = 3', (r) => r[0].score_team_b === 3);
+// tirs ratés (16) : 0 point, comptés à part et séparés par type
+for (const [team, p, k] of [[tA, a1, 'fg3_miss'], [tA, a2, 'fg2_miss'], [tA, a2, 'fg2_miss'], [tB, b1, 'ft_miss']]) await run(`select record_play(${m1}, ${team}, ${p}, '${k}', 1, gen_random_uuid())`);
+await expectOk(`select score_team_a, score_team_b from matches where id = ${m1}`, 'tirs ratés : le score ne bouge pas (5-3)', (r) => r[0].score_team_a === 5 && r[0].score_team_b === 3);
+await expectOk(`select count(*)::int as n from plays where match_id = ${m1} and kind like '%_miss' and points = 0`, 'tirs ratés : 4 actions à 0 point dans le journal', (r) => r[0].n === 4);
+await expectOk(`select player_id, points_1_missed as l, points_2_missed as d, points_3_missed as t, points_2_made as d_ok from player_stats where match_id = ${m1} order by player_id`, 'feuille de match : A1 1 tir à 3 raté, A2 2 tirs à 2 ratés (et 1 réussi), B1 1 lancer raté',
+  (r) => { const by = Object.fromEntries(r.map((x) => [Number(x.player_id), x])); return by[a1].t === 1 && by[a1].d === 0 && by[a2].d === 2 && by[a2].d_ok === 1 && by[b1].l === 1 && by[b1].d === 0; });
+const [{ id: miss }] = await expectOk(`select id from plays where match_id = ${m1} and kind = 'fg3_miss'`, 'le tir raté est dans le journal');
+await expectOk(`select (update_play(${miss}, ${a1}, 'fg3')).points`, 'correction : le tir « raté » était réussi → 3 points', (r) => r[0].points === 3);
+await expectOk(`select m.score_team_a, s.points_3_missed, s.points_3_made from matches m join player_stats s on s.match_id = m.id and s.player_id = ${a1} where m.id = ${m1}`, 'score et fiche suivent : 8, 0 raté, 2 réussis', (r) => r[0].score_team_a === 8 && r[0].points_3_missed === 0 && r[0].points_3_made === 2);
+await expectOk(`select (update_play(${miss}, ${a1}, 'fg3_miss')).points`, 'correction inverse : réussi → raté, 0 point', (r) => r[0].points === 0);
+await expectOk(`select score_team_a from matches where id = ${m1}`, 'score revenu à 5', (r) => r[0].score_team_a === 5);
+await expectFail(`select record_play(${m1}, ${tA}, ${a1}, 'fg4_miss')`, 'type de tir raté inconnu refusé');
 await expectFail(`select record_play(${m1}, ${tA}, ${b1}, 'fg2')`, 'joueur de l’autre équipe', 'player_not_in_team');
 await expectFail(`select record_play(${m1}, ${tA}, ${a1}, 'dunk')`, 'type d’action inconnu');
 await expectFail(`select record_play(26, (select team_a_id from matches where id = 26), null, 'fg2')`, 'match archivé protégé', 'archive_match');

@@ -64,7 +64,7 @@ export function simState(t: Tournament, script: SimScript, step: number): Tourna
   const lines = new Map<number, StatLine>();
   for (const e of played) {
     if (!e.playerId) continue;
-    const l = lines.get(e.playerId) ?? { matchId: match.id, teamId: e.teamId, playerId: e.playerId, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fouls: 0, ftm: 0, fg2m: 0, fg3m: 0 };
+    const l = lines.get(e.playerId) ?? { matchId: match.id, teamId: e.teamId, playerId: e.playerId, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fouls: 0, ftm: 0, fg2m: 0, fg3m: 0, ftx: 0, fg2x: 0, fg3x: 0 };
     l.pts += e.points;
     if (e.kind === 'ft') l.ftm++;
     if (e.kind === 'fg2') l.fg2m++;

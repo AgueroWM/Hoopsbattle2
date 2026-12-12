@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Match, Play, StatLine, Team, Tournament } from '../data/types';
 import { periodLabel } from '../lib/format';
 import { Avatar } from './ui';
@@ -46,7 +48,8 @@ export function Momentum({ plays, a, b, height = 140 }: { plays: Play[]; a?: Tea
 }
 
 /* ------------------------------------------------------------------
-   Fil du match (play-by-play)
+   Fil du match (play-by-play) : les 3 dernières actions, tout l'historique d'un geste.
+   Les tirs ratés n'y figurent pas (ils comptent seulement sur la feuille de match).
 ------------------------------------------------------------------- */
 const KIND: Record<string, { label: string; icon: string }> = {
   ft: { label: 'Lancer franc réussi', icon: '🎯' },
@@ -63,9 +66,11 @@ const KIND: Record<string, { label: string; icon: string }> = {
   note: { label: '', icon: '📣' },
 };
 
-export function PlayByPlay({ t, plays, match, limit = 40 }: { t: Tournament; plays: Play[]; match: Match; limit?: number }) {
-  const list = [...plays].reverse().slice(0, limit);
-  if (!list.length) return <div className="panel p-6 text-center text-sm text-muted">Le fil du match démarre au coup d’envoi.</div>;
+export function PlayByPlay({ t, plays, match, show = 3 }: { t: Tournament; plays: Play[]; match: Match; show?: number }) {
+  const [open, setOpen] = useState(false);
+  const all = plays.filter((p) => !p.kind.endsWith('_miss')).reverse();
+  const list = open ? all : all.slice(0, show);
+  if (!all.length) return <div className="panel p-6 text-center text-sm text-muted">Le fil du match démarre au coup d’envoi.</div>;
   return (
     <div className="flex flex-col gap-1.5">
       <AnimatePresence initial={false}>
@@ -76,7 +81,7 @@ export function PlayByPlay({ t, plays, match, limit = 40 }: { t: Tournament; pla
           const big = p.kind === 'fg3' || p.kind === 'blk';
           const sideA = p.teamId === match.teamA;
           return (
-            <motion.div key={p.id} layout initial={{ opacity: 0, y: -16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${big ? 'bg-gradient-to-r from-amber/15 to-transparent ring-1 ring-amber/30' : 'bg-white/[0.03]'}`}>
+            <motion.div key={p.id} layout initial={{ opacity: 0, y: -16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${big ? 'bg-gradient-to-r from-amber/15 to-transparent ring-1 ring-amber/30' : 'bg-white/[0.03]'}`}>
               <span className="w-12 shrink-0 font-cond text-[11px] font-bold uppercase text-chalk/40">{periodLabel(p.period, match.regulationPeriods)}</span>
               <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: team?.color ?? '#475569' }} />
               {player ? <Avatar src={player.avatar} name={player.name} size={32} color={team?.color} /> : <span className="w-8 text-center text-lg">{k.icon}</span>}
@@ -100,6 +105,17 @@ export function PlayByPlay({ t, plays, match, limit = 40 }: { t: Tournament; pla
           );
         })}
       </AnimatePresence>
+      {all.length > show && (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.04] px-4 py-2.5 font-cond text-sm font-bold uppercase tracking-wide text-chalk/80 ring-1 ring-white/10 hover:bg-white/[0.08]"
+        >
+          {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          {open ? `Réduire aux ${show} dernières actions` : `Voir tout l’historique (${all.length} actions)`}
+        </button>
+      )}
     </div>
   );
 }

@@ -57,7 +57,7 @@ export function applyEssaiPlays<T extends { matches: Row[]; player_stats: Row[];
       plays.push({ ...p, score_a: a, score_b: b });
       if (p.kind === 'foul' && p.period === period) isA ? foulsA++ : foulsB++;
       if (!p.player_id) continue;
-      const l = lines.get(p.player_id) ?? { match_id: m.id, team_id: p.team_id, player_id: p.player_id, points: 0, rebounds_total: 0, assists: 0, steals: 0, blocks: 0, fouls: 0, points_1_made: 0, points_2_made: 0, points_3_made: 0 };
+      const l = lines.get(p.player_id) ?? { match_id: m.id, team_id: p.team_id, player_id: p.player_id, points: 0, rebounds_total: 0, assists: 0, steals: 0, blocks: 0, fouls: 0, points_1_made: 0, points_2_made: 0, points_3_made: 0, points_1_missed: 0, points_2_missed: 0, points_3_missed: 0 };
       l.points += p.points;
       if (p.kind === 'reb') l.rebounds_total++;
       if (p.kind === 'ast') l.assists++;
@@ -67,6 +67,9 @@ export function applyEssaiPlays<T extends { matches: Row[]; player_stats: Row[];
       if (p.kind === 'ft') l.points_1_made++;
       if (p.kind === 'fg2') l.points_2_made++;
       if (p.kind === 'fg3') l.points_3_made++;
+      if (p.kind === 'ft_miss') l.points_1_missed++;
+      if (p.kind === 'fg2_miss') l.points_2_missed++;
+      if (p.kind === 'fg3_miss') l.points_3_missed++;
       lines.set(p.player_id, l);
     }
     stats.push(...lines.values());

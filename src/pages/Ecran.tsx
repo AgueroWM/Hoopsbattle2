@@ -236,7 +236,8 @@ function LiveScreen({ t, m, demo }: { t: Tournament; m: Match; demo: boolean }) 
   const plays = useMemo(() => t.plays.filter((p) => p.matchId === m.id), [t, m.id]);
   const lines = useMemo(() => t.stats.filter((s) => s.matchId === m.id), [t, m.id]);
   const big = useBigPlay(plays, demo, 3200);
-  const last = plays[plays.length - 1];
+  // dernière action affichée : les tirs ratés n'y figurent pas
+  const last = [...plays].reverse().find((p) => !p.kind.endsWith('_miss'));
   const lastPlayer = last?.playerId ? t.players.get(last.playerId) : null;
   const lastTeam = last?.teamId ? t.teams.get(last.teamId) : null;
   const ids = [m.teamA, m.teamB];

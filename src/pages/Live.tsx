@@ -247,7 +247,7 @@ function LiveBoard({ t, matchId, demo = false, demoDone = false, topSlot }: { t:
               })}
             </div>
             <div className="eyebrow mt-2">Le fil du match</div>
-            <PlayByPlay t={t} plays={plays} match={m} limit={30} />
+            <PlayByPlay t={t} plays={plays} match={m} />
             {!demo && on('photosPublic') && (
               <div className="mt-6">
                 <PhotoWall matchId={m.id} />
